@@ -1,6 +1,9 @@
 // Guardrail and policy tests. Usage: npm test
 import assert from "node:assert/strict";
 import { getProduct, getQuestions } from "../src/lib/data";
+import { readFileSync } from "node:fs";
+import { SYSTEM_PROMPT, extractJson } from "../src/lib/drafter/claude";
+import { aiProvider } from "../src/lib/drafter/provider";
 import { draftWithRules } from "../src/lib/drafter/rules";
 import { checkAssurances, checkEvidence, checkNumbers } from "../src/lib/drafter/verify";
 
@@ -89,6 +92,46 @@ test("Q-013 shipping to Canada: holding line only", () => {
 });
 test("Q-078 'cracked heels' is not a damaged order", () => {
   assert.ok(!byId("Q-078").flags.includes("order_issue"));
+});
+
+// --- Which AI service is used, from the env file ---
+function withEnv(vars: Record<string, string | undefined>, fn: () => void) {
+  const keys = ["OPENROUTER_API_KEY", "OPENROUTER_MODEL", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "DRAFTER_ENGINE"];
+  const saved = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
+  for (const k of keys) delete process.env[k];
+  Object.assign(process.env, Object.fromEntries(Object.entries(vars).filter(([, v]) => v !== undefined)));
+  try {
+    fn();
+  } finally {
+    for (const k of keys) {
+      if (saved[k] === undefined) delete process.env[k];
+      else process.env[k] = saved[k];
+    }
+  }
+}
+test("no key: offline rules", () => withEnv({}, () => assert.equal(aiProvider(), null)));
+test("empty OpenRouter key line: offline rules", () => withEnv({ OPENROUTER_API_KEY: "  " }, () => assert.equal(aiProvider(), null)));
+test("OpenRouter key: Claude Opus 5.5 via OpenRouter", () =>
+  withEnv({ OPENROUTER_API_KEY: "sk-or-v1-test" }, () => {
+    const p = aiProvider();
+    assert.equal(p?.kind, "openrouter");
+    assert.equal(p?.model, "anthropic/claude-opus-5.5");
+  }));
+test("OpenRouter wins over an Anthropic key; model can be overridden", () =>
+  withEnv({ OPENROUTER_API_KEY: "sk-or-v1-test", ANTHROPIC_API_KEY: "x", OPENROUTER_MODEL: "anthropic/claude-sonnet-5.5" }, () => {
+    const p = aiProvider();
+    assert.equal(p?.kind, "openrouter");
+    assert.equal(p?.model, "anthropic/claude-sonnet-5.5");
+  }));
+test("DRAFTER_ENGINE=rules turns the AI off", () =>
+  withEnv({ OPENROUTER_API_KEY: "sk-or-v1-test", DRAFTER_ENGINE: "rules" }, () => assert.equal(aiProvider(), null)));
+test("PROMPTS.md shows the drafting prompt exactly as the code sends it", () => {
+  const doc = readFileSync("PROMPTS.md", "utf8").replace(/\r\n/g, "\n");
+  assert.ok(doc.includes(SYSTEM_PROMPT));
+});
+test("JSON is read even inside code fences", () => {
+  assert.deepEqual(extractJson('```json\n{"answer":"hi"}\n```'), { answer: "hi" });
+  assert.throws(() => extractJson("no json here"));
 });
 
 console.log(`\n${passed} passed${process.exitCode ? ", some FAILED" : ""}`);

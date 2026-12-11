@@ -30,7 +30,7 @@ The drafter has two engines, and both obey the same rule.
 
 | Engine | When | How it stays on the page |
 |---|---|---|
-| **Claude** (`claude-opus-5-5`) | `ANTHROPIC_API_KEY` is set | Returns structured JSON: an answer, the gaps, and a word-for-word quote from a named page field for every fact. Code then checks every quote against the page, every number (price, size, SPF) against the page, and blocks unbacked claims like "nut-free", "safe" or "vegan". If any check fails, the AI draft is thrown away and the rule-based draft is shown, with a note saying why. |
+| **Claude via OpenRouter** (`anthropic/claude-opus-5.5`) | `OPENROUTER_API_KEY` is set in `.env.local` (an `ANTHROPIC_API_KEY` also works) | Uses the drafting prompt in [PROMPTS.md](PROMPTS.md). Returns structured JSON: an answer, the gaps, and a word-for-word quote from a named page field for every fact. Code then checks every quote against the page, every number (price, size, SPF) against the page, and blocks unbacked claims like "nut-free", "safe" or "vegan". If any check fails, the AI draft is thrown away and the rule-based draft is shown, with a note saying why. |
 | **Offline rules** | No key (default) | Every sentence is built from a page field and carries its quote. Shopper words are mapped to label names with a small dictionary ("coconut" → *Cocos Nucifera*, "vitamin E" → *Tocopherol*). The dictionary only helps find a word in the page's own list. It never says what a product contains. |
 
 In both engines, the greeting, the different-product notice, the holding line and the sign-off are written by code.
@@ -79,11 +79,18 @@ npm install
 npm run dev          # http://localhost:3000
 ```
 
-Optional, to have Claude write the drafts:
+To have Claude write the drafts through OpenRouter:
+
+1. Create a key at https://openrouter.ai/keys (it starts with `sk-or-v1-`) and add credits.
+2. Copy `.env.example` to `.env.local` and paste the key after `OPENROUTER_API_KEY=`.
+   `.env.local` is git-ignored, so the key never reaches GitHub.
+3. Restart `npm run dev`. The top bar shows **Claude via OpenRouter**.
 
 ```bash
-cp .env.example .env.local   # then set ANTHROPIC_API_KEY
+npm run try-ai       # drafts 4 sample questions with the AI to check the key (paid requests)
 ```
+
+Without a key, the app runs the offline rule-based drafter.
 
 Other commands:
 
@@ -100,7 +107,10 @@ npm run drafts       # prints every draft (add IDs to filter: npm run drafts Q-0
 | `data/products.csv`, `data/questions.csv` | Catalog snapshot (16 Nov 2026) and shopper questions (19 Oct to 16 Nov 2026) |
 | `src/lib/drafter/policy.ts` | The no-answer rule and all fixed wording |
 | `src/lib/drafter/rules.ts` | Offline drafter |
-| `src/lib/drafter/claude.ts` | Claude drafter (structured output) |
+| `PROMPTS.md` | The build prompt and the drafting prompt, with the reason for each rule |
+| `.env.example` | Where the OpenRouter key goes (copy to `.env.local`) |
+| `src/lib/drafter/provider.ts` | Picks OpenRouter, Anthropic or offline rules from the env file |
+| `src/lib/drafter/claude.ts` | AI drafter: the drafting prompt and structured output |
 | `src/lib/drafter/verify.ts` | Guardrails every AI draft must pass |
 | `src/lib/drafter/mismatch.ts` | Detects when the shopper names a different product |
 | `src/lib/drafter/ingredients.ts` | Shopper word → label name dictionary |
@@ -110,7 +120,7 @@ npm run drafts       # prints every draft (add IDs to filter: npm run drafts Q-0
 
 ## Limits and next steps
 
-- **The Claude path hasn't been run against the live API here** (no key was available while building). Its guardrails are tested offline in `npm test`, and any failure falls back to the rule-based draft.
+- **The AI path hasn't been run against a live key here.** Its guardrails are tested offline in `npm test`. If OpenRouter's route rejects the JSON schema option, the drafter asks again with the schema in the prompt; any other failure falls back to the rule-based draft with a note.
 - The offline drafter matches English phrasing with rules. Unusual wording can lead to a holding line instead of an answer. That's the safe failure mode, but it costs the merchant time.
 - **The biggest lever is a second approved source.** 70 of 120 drafts need merchant input, mostly for shipping, stock, returns and certifications. Letting merchants write store-wide answers once (shipping, returns, cruelty-free status) and adding them as an approved source would turn many holding lines into full answers without loosening the rule.
 - To pilot with merchants, measure: approve rate without edits, edit size, time from chat to reply, and any reply a merchant had to correct after sending.

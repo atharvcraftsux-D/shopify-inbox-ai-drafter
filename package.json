@@ -9,7 +9,8 @@
     "lint": "eslint",
     "eval": "tsx scripts/eval.ts",
     "drafts": "tsx scripts/dump-drafts.ts",
-    "test": "tsx scripts/test.ts"
+    "test": "tsx scripts/test.ts",
+    "try-ai": "tsx scripts/try-ai.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",

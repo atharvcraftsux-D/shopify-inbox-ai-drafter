@@ -3,12 +3,12 @@ import { z } from "zod";
 import { PAGE_FIELDS, type Product, type Question } from "../data";
 import { composeReply, mismatchNotice } from "./policy";
 import type { RuleAnalysis } from "./rules";
+import { OPENROUTER_BASE_URL, type AiProvider } from "./provider";
 import type { Draft } from "./types";
 import { checkAssurances, checkEvidence, checkNumbers } from "./verify";
 
-export const CLAUDE_MODEL = "claude-opus-5-5";
-
-const SYSTEM_PROMPT = `You draft replies to shopper questions for a small skincare store's Shopify Inbox. A merchant reviews and approves every draft before it is sent.
+/** The drafting prompt. PROMPTS.md explains each rule. */
+export const SYSTEM_PROMPT = `You draft replies to shopper questions for a small skincare store's Shopify Inbox. A merchant reviews and approves every draft before it is sent.
 
 You will get ONE product page (the page the chat was opened from) and the shopper's message. That page is your only source of facts.
 
@@ -55,8 +55,89 @@ const JSON_SCHEMA = {
   additionalProperties: false,
 } as const;
 
-let client: Anthropic | null = null;
-const getClient = () => (client ??= new Anthropic());
+// Used only if OpenRouter's route to the model doesn't accept a JSON schema:
+// the same contract, asked for in words. The zod check below still enforces it.
+const JSON_INSTRUCTIONS = `
+
+Reply with ONLY a JSON object, no other text and no code fences, matching this JSON Schema:
+${JSON.stringify(JSON_SCHEMA)}`;
+
+const clients = new Map<string, Anthropic>();
+
+/**
+ * OpenRouter accepts Anthropic-style requests at https://openrouter.ai/api,
+ * so the same SDK talks to either service; only the address and key differ.
+ */
+function getClient(provider: AiProvider): Anthropic {
+  const cacheKey = provider.kind === "openrouter" ? `openrouter:${provider.apiKey}` : "anthropic";
+  let client = clients.get(cacheKey);
+  if (!client) {
+    client =
+      provider.kind === "openrouter"
+        ? new Anthropic({
+            apiKey: null,
+            authToken: provider.apiKey,
+            baseURL: OPENROUTER_BASE_URL,
+            defaultHeaders: { "X-OpenRouter-Title": "Inbox Reply Drafter" },
+          })
+        : new Anthropic();
+    clients.set(cacheKey, client);
+  }
+  return client;
+}
+
+type ModelReply = { stop_reason: string | null; content: Array<{ type: string; text?: string }> };
+
+async function requestDraft(provider: AiProvider, userContent: string): Promise<ModelReply> {
+  const client = getClient(provider);
+  const system = (text: string) => [{ type: "text" as const, text, cache_control: { type: "ephemeral" as const } }];
+  const messages = [{ role: "user" as const, content: userContent }];
+
+  if (provider.kind === "anthropic") {
+    return client.beta.messages.create({
+      model: provider.model,
+      max_tokens: 4000,
+      betas: ["server-side-fallback-2026-07-01"],
+      fallbacks: "default",
+      system: system(SYSTEM_PROMPT),
+      output_config: { effort: "medium", format: { type: "json_schema", schema: JSON_SCHEMA } },
+      messages,
+    });
+  }
+
+  // OpenRouter: ask for schema-constrained JSON first. If the route rejects
+  // that option (400), ask again with the schema written into the prompt.
+  try {
+    return await client.messages.create({
+      model: provider.model,
+      max_tokens: 4000,
+      system: system(SYSTEM_PROMPT),
+      output_config: { format: { type: "json_schema", schema: JSON_SCHEMA } },
+      messages,
+    });
+  } catch (err) {
+    if (!(err instanceof Anthropic.BadRequestError)) throw err;
+    return client.messages.create({
+      model: provider.model,
+      max_tokens: 4000,
+      system: system(SYSTEM_PROMPT + JSON_INSTRUCTIONS),
+      messages,
+    });
+  }
+}
+
+/** Pulls the JSON object out of a reply, tolerating code fences or stray text. */
+export function extractJson(text: string): unknown {
+  const trimmed = text.trim();
+  try {
+    return JSON.parse(trimmed);
+  } catch {
+    const start = trimmed.indexOf("{");
+    const end = trimmed.lastIndexOf("}");
+    if (start === -1 || end <= start) throw new Error("no JSON object found");
+    return JSON.parse(trimmed.slice(start, end + 1));
+  }
+}
 
 export class ClaudeDraftRejected extends Error {}
 
@@ -65,29 +146,21 @@ export class ClaudeDraftRejected extends Error {}
  * ClaudeDraftRejected when a guardrail fails, so the caller can fall back to
  * the rule-based draft.
  */
-export async function draftWithClaude(q: Question, p: Product, rules: RuleAnalysis): Promise<Draft> {
+export async function draftWithClaude(q: Question, p: Product, rules: RuleAnalysis, provider: AiProvider): Promise<Draft> {
   const page = Object.fromEntries(PAGE_FIELDS.map((f) => [f, p[f]]));
   const userContent = [
     `PRODUCT PAGE (the only allowed source):\n${JSON.stringify(page, null, 2)}`,
     `SHOPPER MESSAGE (from ${q.shopper_first_name || "a shopper"}):\n${q.question_text}`,
   ].join("\n\n");
 
-  const response = await getClient().beta.messages.create({
-    model: CLAUDE_MODEL,
-    max_tokens: 4000,
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
-    system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
-    output_config: { effort: "medium", format: { type: "json_schema", schema: JSON_SCHEMA } },
-    messages: [{ role: "user", content: userContent }],
-  });
+  const response = await requestDraft(provider, userContent);
 
   if (response.stop_reason === "refusal") throw new ClaudeDraftRejected("model declined the request");
   if (response.stop_reason === "max_tokens") throw new ClaudeDraftRejected("response was cut off");
-  const text = response.content.flatMap((blk) => (blk.type === "text" ? [blk.text] : [])).join("");
+  const text = response.content.flatMap((blk) => (blk.type === "text" && blk.text ? [blk.text] : [])).join("");
   let parsed: z.infer<typeof OutputSchema>;
   try {
-    parsed = OutputSchema.parse(JSON.parse(text));
+    parsed = OutputSchema.parse(extractJson(text));
   } catch {
     throw new ClaudeDraftRejected("response was not valid JSON for the schema");
   }
