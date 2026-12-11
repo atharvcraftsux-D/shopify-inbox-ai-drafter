@@ -243,9 +243,9 @@ Clean, light, Shopify-like (brand green #008060). One page, three columns:
 - Make sure .env.local, node_modules and .next are not staged. Commit with a
   descriptive message (on Windows PowerShell, write the message to a file and use
   "git commit -F").
-- Ask me public or private, then: gh repo create shopify-inbox-reply-drafter
+- Make the repo public: gh repo create shopify-inbox-ai-drafter --public
   --source . --push. Give me the commit link
-  (https://github.com/<login>/shopify-inbox-reply-drafter/commit/<sha>) and
+  (https://github.com/<login>/shopify-inbox-ai-drafter/commit/<sha>) and
   confirm on GitHub that it's there and that .env.local is not.
 
 =====================================================================
