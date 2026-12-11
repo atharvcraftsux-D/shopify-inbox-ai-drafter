@@ -2,75 +2,259 @@
 
 There are two prompts behind this tool:
 
-1. **The build prompt**: what to give Claude Code to build the drafter from the two CSVs.
+1. **The build prompt**: one prompt that has Claude Code build this whole drafter, from the two CSVs to the GitHub commit, in a single run.
 2. **The drafting prompt**: what the drafter sends to Claude (through OpenRouter) for every shopper question.
 
 ---
 
 ## 1. The build prompt
 
-Paste this into Claude Code in an empty folder, with the two CSVs attached.
+One prompt that builds the whole drafter in a single run. Open Claude Code in an empty folder, attach the two CSVs, and paste everything inside the box.
 
-```text
-Build a reply drafter for Shopify Inbox in Next.js (App Router, TypeScript, Tailwind).
+````text
+You are building a production-quality prototype for a Shopify assignment. I am a PM,
+not an engineer: explain decisions in plain language, make sensible choices yourself,
+and only stop to ask me when something is truly my call. Work through the whole
+build in one go: plan, build, test, then publish to GitHub.
 
-Problem: merchants lose time answering the same product questions in Shopify Inbox.
-The drafter writes the reply; the merchant reads it, edits if needed, and approves.
-It ONLY drafts. Nothing is sent until the merchant presses "Approve & send".
+=====================================================================
+1. THE PROBLEM
+=====================================================================
+Merchants waste time answering the same shopper questions in Shopify Inbox
+("is there coconut in this?", "is it nut-free?", "how often do I use it?").
+The answer is usually on the product page. Build a REPLY DRAFTER in Next.js that
+writes the reply for them.
 
-Data (attached, copy into /data):
-- products.csv: one row per product page (title, price, size, description,
-  ingredient_list, allergen_statement, usage_instructions, page_url ...).
-- questions.csv: shopper chats. Each has a product_id = the page the chat was opened from.
-  The columns question_category, ingredient_mentioned, answerable_from_page and
-  expected_answer_note are evaluation labels: the drafter must never read them.
+Non-negotiables:
+- It only DRAFTS. Nothing is sent until the merchant presses "Approve & send".
+- It uses ONLY the product page the chat came from. It must not make things up.
+- A wrong answer destroys a merchant's trust fast (think: a shopper with a nut
+  allergy told "yes, it's nut-free"). Being right and honest beats always answering.
+- This is the tool that gets graded, tried with merchants and put live in their inbox.
 
-Grounding:
-- For each question, use ONLY the product page with that product_id. No general
-  knowledge about ingredients, shipping, stock, certifications, health or store policy.
-- Every fact in a draft must carry a word-for-word quote from a named page field.
+=====================================================================
+2. INPUTS (attached CSVs; copy them into /data)
+=====================================================================
+products.csv - one row per product page. Columns: product_id, product_handle, title,
+  product_type, vendor, price, size, description, ingredient_list,
+  allergen_statement, usage_instructions, page_url, last_updated.
+questions.csv - shopper chats. Columns: question_id, product_id (= the page the chat
+  was opened from), chat_received_at, shopper_first_name, question_text,
+  question_category, ingredient_mentioned, answerable_from_page, expected_answer_note.
 
-No-answer rule (this matters most: a wrong answer destroys merchant trust):
-- Answer every part of the question the page covers.
-- For everything else, add ONE fixed holding line, written in code, not by the model:
-  "Our product page doesn't cover <gaps>, and I'd rather check than guess.
-   I'm confirming with the team and will get back to you here shortly."
-- Mark that chat "Needs your input" and list the exact gaps for the merchant.
-- An ingredient missing from the list may be stated as "X isn't in the ingredient
-  list", but never turned into "X-free", "nut-free", "safe" or "vegan".
-  For allergies, quote the allergen statement word for word and leave any
-  guarantee to the merchant.
-- If the shopper names a different product than the page (e.g. "the body butter"
-  on a lip balm page), answer for the page's product, say so, and ask them to confirm.
+The last four question columns are EVALUATION LABELS. The drafter must never read
+them. Only the evaluation code may. Do not trust them either: verify
+expected_answer_note against the product page and report every contradiction.
 
-AI engine:
-- Use Claude through OpenRouter. Read OPENROUTER_API_KEY (and optional
-  OPENROUTER_MODEL, default anthropic/claude-opus-5.5) from .env.local, which must
-  be git-ignored. Provide .env.example with an empty key.
-- Ask for structured JSON: answer, gaps, evidence [{field, quote}], and whether the
-  shopper named another product.
-- Verify every AI draft in code before showing it: each quote must appear in its
-  field; each number (price, size, SPF) must appear on the page; claims like
-  "nut-free", "safe", "vegan", "in stock", "refund" are blocked unless the page says them.
-  If any check fails, or there is no key, use an offline rule-based drafter that
-  builds every sentence from a page field.
+The page fields the drafter may use: title, price, size, description,
+ingredient_list, allergen_statement, usage_instructions.
 
-Merchant UI:
-- Inbox list with filters (Ready, Needs input, Flagged, Approved).
-- Selected chat: shopper message, the editable draft, banners explaining it
-  (partly answered + what's missing, different product named, allergy, health,
-  order issue), Approve & send / Redraft / Undo my edits.
-- The product page beside the draft with every quoted phrase highlighted.
+=====================================================================
+3. THE NO-ANSWER RULE (the core product decision; put it in one policy file)
+=====================================================================
+1. Facts only from that one product page. No general knowledge about ingredients,
+   shipping, stock, returns, certifications, pregnancy, babies or store policy.
+2. Answer every part of the question the page covers.
+3. Everything else gets ONE fixed holding line, written by code (never the model):
+     "Our product page doesn't cover <gap 1, gap 2 or gap 3>, and I'd rather check
+      than guess. I'm confirming with the team and will get back to you here shortly."
+   Prefix it with "Thanks for asking!" when nothing else was answered.
+   The chat is then marked "Needs your input" and lists the exact gaps.
+4. "Not in the ingredient list" may be said, but NEVER turned into "X-free",
+   "nut-free", "safe", "vegan" or any guarantee. For allergies: say what the list
+   shows, quote the allergen statement word for word, and add a gap such as
+   "whether it's guaranteed nut-free" so the merchant decides.
+5. Different product named: if the shopper names another product than the page
+   (e.g. "the body butter" on a lip balm page), answer for the page's product and
+   start with: "Quick check first: you mentioned "<their words>", but this chat came
+   from our <title> page, so the details below are for the <title>. If you meant a
+   different product, just tell me which one and I'll check its page."
+   Ignore ingredient phrases ("coconut oil", "shea butter"), plurals and general
+   words ("other balms", "any creams"), and a mention that fits the page's own
+   title/size/description.
+6. Greeting ("Hi <first name>,"), the different-product notice, the holding line and
+   the sign-off ("Thanks,\n<store name>") are all composed by code, so tone is
+   consistent. Store name: "Inbox Pilot Dev Store".
+7. Every draft has: reply, coverage (full | partial | none), gaps[], flags[]
+   (product_mismatch, allergy, health, order_issue), evidence[] of
+   {field, quote} where quote is a word-for-word substring of that page field,
+   and which engine wrote it.
 
-Evaluation:
-- A script and an /eval page that run the drafter on all questions and report
-  coverage (full / partial / none), flags, agreement with answerable_from_page,
-  and every row where expected_answer_note contradicts the product page.
-- Automated tests for the guardrails and for the no-answer rule on every question.
+=====================================================================
+4. TWO ENGINES, ONE RULE
+=====================================================================
+A) Offline rule-based drafter (default, always works, no key needed)
+- Builds every sentence from a page field and records the quote.
+- Maps shopper words to label (INCI) names with a small dictionary, e.g.
+  coconut -> Cocos Nucifera, shea -> Butyrospermum Parkii, vitamin E -> Tocopherol,
+  almond -> Prunus Amygdalus Dulcis, lanolin/wool -> Lanolin, beeswax -> Cera Alba,
+  fragrance -> Parfum, plus essential oils, fragrance allergens (linalool,
+  limonene...), preservatives and parabens. The dictionary only finds words in the
+  page's own list. It never asserts what a product contains.
+- Detects: allergy context (allergic, hives, anaphylaxis, EpiPen, "can't risk",
+  "react", but not "reacts well"), health questions (pregnancy, babies), damaged
+  orders ("arrived cracked/leaking", but NOT "cracked heels"), and topics no page
+  can answer (refunds/returns, shipping, stock, certification, discounts, how long
+  a bottle lasts, production lines, refills, travel sizes), which always become gaps.
+- Nuts: match nut words with word boundaries (\bnuts?\b, tree nut, peanut) so that
+  "coconut" never counts as a nut. Only quote the allergen statement as a nut
+  warning if it actually mentions nuts.
+- Price/size: only when asked; quote exactly, never calculate (no price per ml).
+  Don't trigger on "how much retinol". Suppress size/usage text on order problems.
+- Usage: quote usage_instructions; add gaps for what it doesn't say
+  (how often, patch test, rinse, routine order, eyes/lips, under makeup...).
 
-Ask me before you start if anything is unclear. Explain decisions in plain
-language; I'm a PM, not an engineer.
-```
+B) AI drafter: Claude through OpenRouter
+- Used when OPENROUTER_API_KEY is set. Default model: anthropic/claude-opus-5.5,
+  overridable with OPENROUTER_MODEL. (Optional alternative: ANTHROPIC_API_KEY
+  calling Anthropic directly with model claude-opus-5-5. OpenRouter wins if both.)
+- OpenRouter accepts Anthropic-style requests: use the official Anthropic TypeScript
+  SDK with baseURL "https://openrouter.ai/api" and the key as authToken
+  (apiKey: null), plus header "X-OpenRouter-Title: Inbox Reply Drafter".
+  Don't send any personal details in headers.
+- Ask for JSON matching a schema: { answer, gaps[], evidence[{field, quote}],
+  shopper_named_other_product, named_product }. Request it with
+  output_config.format json_schema. If OpenRouter returns 400 for that option,
+  retry once with the schema written into the prompt. Parse tolerantly (strip code
+  fences) and validate with zod.
+- Write the drafting system prompt yourself, with these rules: page is the only
+  source; answer what's covered and match common names to INCI names; never turn
+  "not listed" into a guarantee; quote the allergen statement for allergy/nut
+  questions; no calculations; gaps as short phrases completing "Our product page
+  doesn't cover ___"; "answer" is body only (no greeting, sign-off, apology or
+  follow-up promise), 1-4 warm, plain sentences; an evidence item for every
+  factual sentence; flag a different product but answer for this page only.
+  Cache the system prompt (cache_control ephemeral).
+- NEVER trust the model output. Reject it in code if: any quote isn't
+  word-for-word in its field; any number in the answer (price, size, SPF) isn't on
+  the page; it claims nut-free, peanut-free, allergen-free, hypoallergenic, safe,
+  vegan, cruelty-free, in stock, ships, free shipping, refund, dermatologist-tested
+  or pregnancy-safe unless the page says so or the sentence negates it; it states
+  facts without evidence; or the rule engine found a topic no page covers and the
+  model listed no gaps.
+- Any rejection or error falls back to the rule-based draft, with a short note for
+  the merchant: guardrail reason, key rejected (401), out of credits (402),
+  rate-limited (429), unknown model (404), or service unavailable.
+- Cache AI drafts per question in memory; "Redraft" bypasses the cache.
+
+=====================================================================
+5. THE KEY AND THE ENV FILE (security)
+=====================================================================
+- Read keys only from environment variables. Never hard-code a key and never ask
+  me to paste a key into the chat. I will paste it into the file myself.
+- Create .env.example (committed) with an empty OPENROUTER_API_KEY= line and
+  comments: where to get a key (https://openrouter.ai/keys, starts with sk-or-v1-),
+  optional OPENROUTER_MODEL, optional ANTHROPIC_API_KEY, and DRAFTER_ENGINE=rules
+  to switch the AI off.
+- Copy it to .env.local (git-ignored) with the key slot empty, and open it for me.
+- .gitignore must contain:
+      .env*
+      !.env.example
+  Prove it with "git check-ignore -v .env.local" and show me that only
+  .env.example is tracked.
+- Add a command that prints the project folder and .env.local with the key masked
+  (sk-or-v1-****************), so I can screenshot the setup without exposing it.
+- Add "npm run try-ai" (loads .env.local) that drafts 4 representative questions
+  with the live key and reports, per draft, AI vs rule-based fallback and why.
+  Tell me before running it, as each draft is a paid request.
+
+=====================================================================
+6. THE MERCHANT UI
+=====================================================================
+Clean, light, Shopify-like (brand green #008060). One page, three columns:
+- Left: inbox list, newest first, with filters All / Ready / Needs input /
+  Flagged / Approved and counts. Each row: status, shopper name, question ID,
+  product, a preview of the question, and flag chips.
+- Middle: the shopper's message bubble ("Chat started on <product> (<url>)"),
+  then the draft card: banners that explain it (answered from the page / partly
+  answered + what's missing / different product named / allergy / health /
+  order issue / AI fallback note), the editable reply, and buttons
+  Approve & send, Redraft, Undo my edits. Below it: "Where each fact comes from",
+  listing each quote with its page field.
+- Right (wide screens; collapsible section on smaller ones): the product page with
+  every quoted phrase highlighted.
+- Header: store name, which engine is writing the drafts, the line
+  "Drafts only. Nothing is sent until you approve.", and a link to Evaluation.
+- Approve & send stores the approved reply in localStorage (no Shopify
+  integration in this prototype) and moves to the next unapproved chat.
+- In AI mode, fetch the AI draft when a chat is opened (and for the first chat on
+  load); show a loading state "Claude is drafting from the product page...".
+- API: POST /api/draft { questionId, fresh? } returns a draft. 400 on bad input,
+  404 for an unknown question. It never sends anything.
+- Never send the evaluation label columns to the browser.
+
+=====================================================================
+7. EVALUATION
+=====================================================================
+- "npm run eval" runs the offline drafter on all questions and writes EVAL.md.
+  The same report goes at /eval in the app.
+- Report: coverage counts (full / partial / none), flag counts, agreement with
+  answerable_from_page, and EVERY row where expected_answer_note contradicts the
+  page (ingredients, Parfum, free-from claims, nut statement, price, size, usage).
+  Explain each disagreement: answer-key conflict, different product named, or a
+  judgement call (list those individually with the reasoning).
+- Lead the report with the headline finding: how much of the answer key
+  contradicts the product pages, and why grading against it would reward
+  making things up.
+
+=====================================================================
+8. TESTS AND QUALITY BAR
+=====================================================================
+- "npm test": guardrail tests (quotes, numbers, assurances), env/provider selection
+  (no key, empty key, OpenRouter, override, DRAFTER_ENGINE=rules), tolerant JSON
+  parsing, a check that PROMPTS.md contains the drafting prompt exactly as the
+  code sends it, and the no-answer rule on EVERY question: no assurance the page
+  doesn't make, every quote on the page, gaps present whenever coverage isn't
+  full, holding line present exactly when there are gaps.
+- Read all generated drafts yourself and fix bad ones before finishing (false
+  triggers, duplicate sentences, awkward joins like "50 ml and 30 ml" where "or"
+  is meant).
+- Before publishing: TypeScript check, ESLint, production build and tests must all
+  pass, and you must open the app in a browser and click through it (select chats,
+  approve one, then clear that test approval, open /eval, check the console has
+  no errors).
+- Next.js note: read node_modules/next/dist/docs/ for the installed version. If
+  cacheComponents is on, don't use "export const dynamic"; read request-time data
+  in an async component wrapped in <Suspense> that calls await connection().
+- Times in the UI: format in UTC to avoid hydration mismatches.
+
+=====================================================================
+9. DOCUMENTATION
+=====================================================================
+- README.md for a PM audience: the problem, the no-answer rule and why, how it
+  stays grounded (both engines), what the merchant sees, what the data showed
+  (with numbers), how to run it (including the OpenRouter key setup), code map,
+  and honest limits and next steps (e.g. a merchant-approved store-wide FAQ as a
+  second source; pilot metrics: approve-without-edit rate, edit size,
+  time-to-reply, post-send corrections).
+- PROMPTS.md: this build prompt, the drafting prompt verbatim, what the model
+  receives and must return, a table explaining why each rule exists, and the
+  code checks that run after the model answers.
+
+=====================================================================
+10. PUBLISH TO GITHUB
+=====================================================================
+- Install anything missing yourself (Node.js LTS, Git, GitHub CLI) and check the
+  versions.
+- I will sign in to GitHub myself: start "gh auth login --web" in a terminal I
+  can see and walk me through it. Don't handle my password or codes.
+- Set a repo-local git identity from "gh api user" using the GitHub noreply email
+  (<id>+<login>@users.noreply.github.com), never my personal email.
+- Make sure .env.local, node_modules and .next are not staged. Commit with a
+  descriptive message (on Windows PowerShell, write the message to a file and use
+  "git commit -F").
+- Ask me public or private, then: gh repo create shopify-inbox-reply-drafter
+  --source . --push. Give me the commit link
+  (https://github.com/<login>/shopify-inbox-reply-drafter/commit/<sha>) and
+  confirm on GitHub that it's there and that .env.local is not.
+
+=====================================================================
+11. WHEN YOU'RE DONE, TELL ME
+=====================================================================
+In plain language: what was built, the no-answer rule, the key findings from the
+data, what you tested and what you could not test (e.g. the AI path if no key
+was available), the commit link, and how I can try it (which chats to open first).
+````
 
 ---
 
