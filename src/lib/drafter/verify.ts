@@ -1,0 +1,74 @@
+import { PAGE_FIELDS, type Product } from "../data";
+import type { Evidence } from "./types";
+
+/**
+ * Guardrails applied to every AI-written draft before a merchant sees it.
+ * If any check fails, the AI draft is thrown away and the rule-based draft
+ * is shown instead. The merchant never sees an unverified answer.
+ */
+
+const norm = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[“”]/g, '"')
+    .replace(/[‘’]/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+
+/** Every quote must appear word for word in the page field it names. */
+export function checkEvidence(evidence: Evidence[], p: Product): string | null {
+  for (const e of evidence) {
+    if (!PAGE_FIELDS.includes(e.field)) return `unknown field "${e.field}"`;
+    const quote = norm(e.quote).replace(/^"|"$/g, "");
+    if (!quote) return "empty quote";
+    if (!norm(p[e.field]).includes(quote)) return `quote not found in ${e.field}: "${e.quote}"`;
+  }
+  return null;
+}
+
+function numbersIn(s: string): number[] {
+  return [...s.matchAll(/\d+(?:\.\d+)?/g)].map((m) => Number(m[0]));
+}
+
+/** Every number in the answer (prices, sizes, minutes, SPF) must be on the page. */
+export function checkNumbers(answer: string, p: Product): string | null {
+  const pageNums = new Set(numbersIn(PAGE_FIELDS.map((f) => p[f]).join(" ")));
+  for (const n of numbersIn(answer)) {
+    if (!pageNums.has(n)) return `number ${n} is not on the product page`;
+  }
+  return null;
+}
+
+// Assurances the drafter must never give unless the page itself says them.
+const ASSURANCES: RegExp[] = [
+  /nut[- ]free/i,
+  /peanut[- ]free/i,
+  /allergen[- ]free/i,
+  /hypoallergenic/i,
+  /\bsafe\b/i,
+  /\bvegan\b/i,
+  /cruelty[- ]free/i,
+  /in stock/i,
+  /\bships?\b/i,
+  /free shipping/i,
+  /\brefund/i,
+  /dermatologist/i,
+  /pregnan/i,
+];
+const NEGATION = /(n't|\bnot\b|\bno\b|never|cannot|can't|unable)[^.!?]{0,40}$/i;
+
+/** Blocks unbacked assurances like "it's nut-free" or "safe for your baby". */
+export function checkAssurances(answer: string, p: Product): string | null {
+  const page = PAGE_FIELDS.map((f) => p[f]).join(" ");
+  for (const re of ASSURANCES) {
+    const g = new RegExp(re.source, "gi");
+    let m: RegExpExecArray | null;
+    while ((m = g.exec(answer))) {
+      if (re.test(page)) continue; // the page itself says it
+      const before = answer.slice(Math.max(0, m.index - 60), m.index);
+      if (NEGATION.test(before)) continue; // "we can't call it nut-free"
+      return `unbacked assurance "${m[0]}"`;
+    }
+  }
+  return null;
+}
