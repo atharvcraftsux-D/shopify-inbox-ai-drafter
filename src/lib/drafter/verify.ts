@@ -70,5 +70,14 @@ export function checkAssurances(answer: string, p: Product): string | null {
       return `unbacked assurance "${m[0]}"`;
     }
   }
+  // Coconut, shea, argan and apricot kernel count as nuts under some allergy
+  // rules, so "no nut oils" is misleading when the list has any of them
+  // (found by the AI judge on Q-024).
+  if (NUT_LIKE_INCI.test(p.ingredient_list) && NO_NUT_OILS.test(answer)) {
+    return "says there are no nut oils, but the list has coconut, shea, argan or apricot";
+  }
   return null;
 }
+
+const NUT_LIKE_INCI = /Cocos Nucifera|Butyrospermum|Argania|Prunus Armeniaca/i;
+const NO_NUT_OILS = /\b(no|any|without)\b[^.]{0,30}\bnut (oils?|extracts?|ingredients?)\b/i;

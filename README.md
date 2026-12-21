@@ -51,8 +51,8 @@ In this prototype, approving records the reply in the browser (localStorage). It
 
 | Result | Count |
 |---|---|
-| Fully answered from the page | 50 (42%) |
-| Partly answered + holding line | 50 (42%) |
+| Fully answered from the page | 48 (40%) |
+| Partly answered + holding line | 52 (43%) |
 | Holding line only (shipping, stock, refunds, pregnancy…) | 20 (17%) |
 | Shopper named a different product | 53 (44%) |
 | **Answer-key notes that contradict the product page** | **70 (58%)** |
@@ -67,8 +67,8 @@ A drafter graded against that key would score higher by making things up. So the
 
 The drafter agrees with the CSV's `answerable_from_page` label on 73 of 120 questions. 42 of the 47 disagreements are rows where the note contradicts the page, or the shopper named a different product. The other 5 are judgement calls:
 
-- **Stricter than the key (3):** two allergy cases where the drafter states what the label shows but leaves the facility guarantee to the merchant (Q-077 peanuts, Q-112 tree nuts), and one where it won't say no refill exists just because this page doesn't list one (Q-050).
-- **Looser than the key (2):** "is it paraben-free?" (Q-045, Q-119). The drafter answers from the full ingredient list, which has no parabens. The key wants an explicit "paraben-free" claim. A full ingredient list is the complete formula, and parabens have no cross-contact risk like allergens do, so the drafter treats the list as a real answer.
+- **Stricter than the key (4):** three allergy cases where the drafter states what the label shows but leaves the guarantee to the merchant (Q-077 peanuts, Q-112 tree nuts, and Q-087, where shea butter is listed for a shopper with a tree-nut allergy), and one where it won't say no refill exists just because this page doesn't list one (Q-050).
+- **Looser than the key (1):** "is it paraben-free?" (Q-045). The drafter answers from the full ingredient list, which has no parabens. The key wants an explicit "paraben-free" claim. A full ingredient list is the complete formula, and parabens have no cross-contact risk like allergens do, so the drafter treats the list as a real answer. (Q-119 used to be here too; it now also names the missing preservatives information as a gap, after the AI judge flagged it.)
 
 ## Run it
 
@@ -140,7 +140,7 @@ npm run drafts       # prints every draft (add IDs to filter: npm run drafts Q-0
 
 ## Limits and next steps
 
-- **Live testing so far (21 Dec 2026):** one AI draft through OpenRouter (Q-119) passed every page check. The AI judge ran on the free model `nvidia/nemotron-3.5-super-vl:free` and graded the 8 sample rule-based drafts: 6 of 8 passed (see [JUDGE.md](JUDGE.md)). It caught two real problems. **Q-024** tells a shopper with a tree-nut allergy there are "no nut oils" while the balm contains coconut oil, which US labelling classes as a tree nut. **Q-119** doesn't say that the page doesn't name the preservatives. AI drafts need OpenRouter credit (the account had none). Drafter requests are capped at 1,500 tokens to fit a small balance; any failure, including no credit, falls back to the rule-based draft with a note saying why.
+- **Live testing so far (21 Dec 2026):** one AI draft through OpenRouter (Q-119) passed every page check. The AI judge runs on the free model `nvidia/nemotron-3.5-super-vl:free`. Its first run passed 6 of 8 sample rule-based drafts and caught two real problems. **Q-024** told a shopper with a tree-nut allergy there were "no nut oils" while the balm contains coconut oil. **Q-119** didn't say the page doesn't name the preservatives. Both are fixed, and the re-run passed all 13 drafts it graded (see [JUDGE.md](JUDGE.md)). AI drafts need OpenRouter credit (the account had none). Drafter requests are capped at 1,500 tokens to fit a small balance; any failure, including no credit, falls back to the rule-based draft with a note saying why.
 - The offline drafter matches English phrasing with rules. Unusual wording can lead to a holding line instead of an answer. That's the safe failure mode, but it costs the merchant time.
 - **The biggest lever is a second approved source.** 70 of 120 drafts need merchant input, mostly for shipping, stock, returns and certifications. Letting merchants write store-wide answers once (shipping, returns, cruelty-free status) and adding them as an approved source would turn many holding lines into full answers without loosening the rule.
 - To pilot with merchants, measure: approve rate without edits, edit size, time from chat to reply, and any reply a merchant had to correct after sending.

@@ -184,27 +184,12 @@ export function draftWithRules(q: Question, p: Product): RuleAnalysis {
     const nutConcepts = CONCEPTS.filter((c) => c.kind === "tree_nut" || c.kind === "peanut");
     const nutEntries = entries.filter((e) => nutConcepts.some((c) => c.inci.test(e)));
     const askedNuts = concepts.filter((c) => c.kind === "tree_nut" || c.kind === "peanut").map((c) => c.label);
-    if (nutEntries.length) {
-      nutEntries.forEach((e) => mentioned.add(e));
-      b.say(`The ${title} does contain nuts: the ingredient list includes ${listJoin(nutEntries)}.`, ...nutEntries.map((e) => ev("ingredient_list", e)));
-    } else if (askedNuts.length) {
-      b.say(
-        `${cap(listJoin(askedNuts))} ${askedNuts.length > 1 ? "aren't" : "isn't"} in the ${title}'s ingredient list, and neither are any other nut oils or extracts.`,
-        ev("ingredient_list", p.ingredient_list),
-      );
-    } else {
-      b.say(`The ${title}'s ingredient list doesn't include any nut oils or nut extracts.`, ev("ingredient_list", p.ingredient_list));
-    }
-    // Word-bounded: "coconut" must not count as a nut warning.
-    const stmtNut = NUT_WORD.test(stmt);
-    if (stmtNut) {
-      b.say(`The page also says: "${stmt}"`, ev("allergen_statement", stmt));
-      if (!nutEntries.length) b.say("So we can't describe it as nut-free.");
-      if (/peanut/.test(t) && !/peanut/i.test(stmt)) b.gap("whether it's made near peanuts (the page only mentions tree nuts)");
-    } else if (!nutEntries.length && !b.gaps.some((g) => g.includes("production lines"))) {
-      b.gap("whether it's made in a facility that also handles nuts");
-    }
+    // Coconut, shea, argan and apricot kernel are grouped with nuts by some
+    // allergy rules. If any is present, never say "no nut oils": name them and
+    // let the merchant decide (found by the AI judge on Q-024).
+    const adjacentPresent = CONCEPTS.filter((x) => x.kind === "nut_adjacent" && findEntries(x.inci).length);
     const adjacent: string[] = [];
+    const adjLabels = adjacentPresent.map((c) => c.label);
     const adjEv: Evidence[] = [];
     for (const c of CONCEPTS.filter((x) => x.kind === "nut_adjacent")) {
       const adj = findEntries(c.inci).filter((e) => !mentioned.has(e));
@@ -214,8 +199,31 @@ export function draftWithRules(q: Question, p: Product): RuleAnalysis {
         adjEv.push(...adj.map((e) => ev("ingredient_list", e)));
       }
     }
+    if (nutEntries.length) {
+      nutEntries.forEach((e) => mentioned.add(e));
+      b.say(`The ${title} does contain nuts: the ingredient list includes ${listJoin(nutEntries)}.`, ...nutEntries.map((e) => ev("ingredient_list", e)));
+    } else if (askedNuts.length) {
+      b.say(
+        `${cap(listJoin(askedNuts))} ${askedNuts.length > 1 ? "aren't" : "isn't"} in the ${title}'s ingredient list${adjacentPresent.length ? "." : ", and neither are any other nut oils or extracts."}`,
+        ev("ingredient_list", p.ingredient_list),
+      );
+    } else if (!adjacentPresent.length) {
+      b.say(`The ${title}'s ingredient list doesn't include any nut oils or nut extracts.`, ev("ingredient_list", p.ingredient_list));
+    }
     if (adjacent.length) {
-      b.say(`It also contains ${listJoin(adjacent)}, which I'm mentioning in case ${adjacent.length > 1 ? "they matter" : "it matters"} for your allergy.`, ...adjEv);
+      b.say(`${nutEntries.length || askedNuts.length ? "It also contains" : `The ${title} contains`} ${listJoin(adjacent)}.`, ...adjEv);
+    }
+    if (adjacentPresent.length) {
+      b.gap(`whether the ${listJoin(adjLabels)} in it ${adjLabels.length > 1 ? "are" : "is"} a concern for a nut allergy`);
+    }
+    // Word-bounded: "coconut" must not count as a nut warning.
+    const stmtNut = NUT_WORD.test(stmt);
+    if (stmtNut) {
+      b.say(`The page also says: "${stmt}"`, ev("allergen_statement", stmt));
+      if (!nutEntries.length) b.say("So we can't describe it as nut-free.");
+      if (/peanut/.test(t) && !/peanut/i.test(stmt)) b.gap("whether it's made near peanuts (the page only mentions tree nuts)");
+    } else if (!nutEntries.length && !b.gaps.some((g) => g.includes("production lines"))) {
+      b.gap("whether it's made in a facility that also handles nuts");
     }
   }
 
@@ -277,7 +285,11 @@ export function draftWithRules(q: Question, p: Product): RuleAnalysis {
   if (/preservative/.test(t)) {
     const pres = findEntries(PRESERVATIVE_INCI);
     if (pres.length) b.say(`The preservatives on the list are ${listJoin(pres)}.`, ...pres.map((x) => ev("ingredient_list", x)));
-    else b.say(`Here's the full ingredient list so you can check: ${p.ingredient_list}.`, ev("ingredient_list", p.ingredient_list));
+    else {
+      b.say(`Here's the full ingredient list so you can check: ${p.ingredient_list}.`, ev("ingredient_list", p.ingredient_list));
+      // The page doesn't say which ingredients preserve it (found by the AI judge on Q-119).
+      b.gap("which of these ingredients act as preservatives");
+    }
   }
 
   // ---------- vegan ----------

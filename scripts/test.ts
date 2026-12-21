@@ -94,6 +94,26 @@ test("Q-013 shipping to Canada: holding line only", () => {
 test("Q-078 'cracked heels' is not a damaged order", () => {
   assert.ok(!byId("Q-078").flags.includes("order_issue"));
 });
+test("never says 'no nut oils' when coconut, shea, argan or apricot is listed (AI judge, Q-024)", () => {
+  for (const q of getQuestions()) {
+    const d = draftWithRules(q, getProduct(q.product_id)!).draft;
+    const list = getProduct(q.product_id)!.ingredient_list;
+    if (/Cocos Nucifera|Butyrospermum|Argania|Prunus Armeniaca/i.test(list)) {
+      assert.doesNotMatch(d.reply, /neither are any other nut oils|doesn't include any nut oils/, q.question_id);
+    }
+  }
+  const d = byId("Q-024");
+  assert.match(d.reply, /contains coconut/);
+  assert.ok(d.gaps.some((g) => g.includes("coconut") && g.includes("nut allergy")));
+});
+test("preservatives not named on the page become a gap (AI judge, Q-119)", () => {
+  assert.ok(byId("Q-119").gaps.some((g) => g.includes("preservatives")));
+});
+test("AI check rejects 'no nut oils' when the list has coconut", () => {
+  const coconut = getProduct(getQuestions().find((q) => q.question_id === "Q-024")!.product_id)!;
+  assert.ok(checkAssurances("The balm doesn't include any nut oils or nut extracts.", coconut));
+  assert.equal(checkAssurances("Almond isn't in the ingredient list.", coconut), null);
+});
 
 // --- Which AI service is used, from the env file ---
 function withEnv(vars: Record<string, string | undefined>, fn: () => void) {
