@@ -11,7 +11,11 @@ import { apiErrorNote, askForJson, extractJson, openRouterClient, replyText } fr
  * The judge never sees the CSV answer key (70 of 120 notes contradict the pages);
  * the product page is its only source of truth, the same rule the drafter follows.
  */
-export const DEFAULT_JUDGE_MODEL = "anthropic/claude-opus-5.5";
+/**
+ * Free model on OpenRouter (the ":free" suffix). If it is unavailable or rate-limited
+ * the judge fails loudly with a note; it never switches to a paid model.
+ */
+export const DEFAULT_JUDGE_MODEL = "nvidia/nemotron-3.5-super-vl:free";
 
 export type JudgeConfig = { apiKey: string; model: string };
 
@@ -109,6 +113,8 @@ export async function judgeDraft(q: Question, p: Product, draft: Draft, cfg: Jud
       system: JUDGE_PROMPT,
       user,
       schema: JUDGE_SCHEMA,
+      // Free models cost nothing per token, so give a reasoning model room to finish.
+      maxTokens: cfg.model.endsWith(":free") ? 8000 : undefined,
     });
   } catch (err) {
     throw new JudgeFailed(apiErrorNote(err, "OpenRouter judge", cfg.model));

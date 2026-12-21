@@ -36,30 +36,28 @@ export function openRouterClient(apiKey: string, appTitle: string): Anthropic {
 export type ModelReply = { stop_reason: string | null; content: Array<{ type: string; text?: string }> };
 
 /**
- * Asks for JSON matching `schema`. First with schema-constrained output; if the
- * route rejects that option (400), again with the schema written into the prompt.
- * The caller still validates the result.
+ * Asks for JSON matching `schema`. The schema is always written into the prompt,
+ * because some models (e.g. free non-Claude ones) may ignore the
+ * structured-output option rather than reject it. The option is also sent; if
+ * the route rejects it (400), the request is repeated without it. The caller
+ * still validates the result.
  */
 export async function askForJson(
   client: Anthropic,
   opts: { model: string; system: string; user: string; schema: Record<string, unknown>; maxTokens?: number },
 ): Promise<ModelReply> {
-  const system = (text: string) => [{ type: "text" as const, text, cache_control: { type: "ephemeral" as const } }];
+  const instructions = `\n\nReply with ONLY a JSON object, no other text and no code fences, matching this JSON Schema:\n${JSON.stringify(opts.schema)}`;
   const base = {
     model: opts.model,
     max_tokens: opts.maxTokens ?? DEFAULT_MAX_TOKENS,
+    system: [{ type: "text" as const, text: opts.system + instructions, cache_control: { type: "ephemeral" as const } }],
     messages: [{ role: "user" as const, content: opts.user }],
   };
   try {
-    return await client.messages.create({
-      ...base,
-      system: system(opts.system),
-      output_config: { format: { type: "json_schema", schema: opts.schema } },
-    });
+    return await client.messages.create({ ...base, output_config: { format: { type: "json_schema", schema: opts.schema } } });
   } catch (err) {
     if (!(err instanceof Anthropic.BadRequestError)) throw err;
-    const instructions = `\n\nReply with ONLY a JSON object, no other text and no code fences, matching this JSON Schema:\n${JSON.stringify(opts.schema)}`;
-    return client.messages.create({ ...base, system: system(opts.system + instructions) });
+    return client.messages.create(base);
   }
 }
 

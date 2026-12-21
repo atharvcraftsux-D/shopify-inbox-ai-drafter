@@ -203,7 +203,7 @@ Clean, light, Shopify-like (brand green #008060). One page, three columns:
   making things up.
 - AI judge: "npm run judge" grades drafts with a second model through OpenRouter,
   using its OWN key OPENROUTER_JUDGE_API_KEY (never the drafter's key), default
-  model anthropic/claude-opus-5.5, overridable with OPENROUTER_JUDGE_MODEL.
+  model nvidia/nemotron-3.5-super-vl:free (free; if it is unavailable, fail loudly, never fall back to a paid model), overridable with OPENROUTER_JUDGE_MODEL.
   Default run: 8 representative questions; also accepts IDs or --all. The judge
   sees the product page, the shopper message and the draft, never the answer
   key. It grades six criteria pass/fail with a one-sentence reason each:
@@ -356,7 +356,7 @@ A rejected draft is replaced by the rule-based draft, with a note telling the me
 
 ## 3. The judge prompt
 
-The AI judge is a second model that grades each draft before you trust the drafter with real merchants. It uses its **own key**, `OPENROUTER_JUDGE_API_KEY` in `.env.local`, separate from the drafter's `OPENROUTER_API_KEY`. Grading spend then shows up on its own in OpenRouter and can be capped with its own limit. The default model is `anthropic/claude-opus-5.5`; set `OPENROUTER_JUDGE_MODEL` to change it.
+The AI judge is a second model that grades each draft before you trust the drafter with real merchants. It uses its **own key**, `OPENROUTER_JUDGE_API_KEY` in `.env.local`, separate from the drafter's `OPENROUTER_API_KEY`. Grading spend then shows up on its own in OpenRouter and can be capped with its own limit. The default model is `nvidia/nemotron-3.5-super-vl:free`, a free model, so grading costs nothing. If the free model is unavailable or rate-limited, the judge stops with a clear note; it never switches to a paid model. Set `OPENROUTER_JUDGE_MODEL` to change it.
 
 Run it with `npm run judge` (8 representative questions), `npm run judge -- Q-024 Q-118` or `npm run judge -- --all`. It writes `JUDGE.md`. Each question is one paid judge request, plus one drafting request if the drafter's AI key is set.
 

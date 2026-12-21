@@ -99,7 +99,7 @@ Without a key, the app runs the offline rule-based drafter.
 The judge uses its **own** OpenRouter key, so grading spend is tracked and capped apart from drafting:
 
 1. Create a second key at https://openrouter.ai/keys (you can give it its own credit limit).
-2. Paste it after `OPENROUTER_JUDGE_API_KEY=` in `.env.local`. Optional: `OPENROUTER_JUDGE_MODEL` (default `anthropic/claude-opus-5.5`).
+2. Paste it after `OPENROUTER_JUDGE_API_KEY=` in `.env.local`. Optional: `OPENROUTER_JUDGE_MODEL` (default `nvidia/nemotron-3.5-super-vl:free`, a free model: grading costs nothing, and if the free model is unavailable or rate-limited the judge stops with a clear note instead of switching to a paid model).
 
 ```bash
 npm run judge                  # 8 representative questions (paid requests)
@@ -140,7 +140,7 @@ npm run drafts       # prints every draft (add IDs to filter: npm run drafts Q-0
 
 ## Limits and next steps
 
-- **Live testing so far (21 Dec 2026):** one AI draft through OpenRouter (Q-119) passed every page check. The judge key was accepted, but the OpenRouter account ran out of credit before the judge could grade, so there is no JUDGE.md yet. Add credits, then run `npm run judge`. Requests are capped at 1,500 tokens so they fit a small balance. If OpenRouter rejects the JSON schema option, the drafter asks again with the schema in the prompt; any other failure, including no credit, falls back to the rule-based draft with a note saying why.
+- **Live testing so far (21 Dec 2026):** one AI draft through OpenRouter (Q-119) passed every page check. The AI judge ran on the free model `nvidia/nemotron-3.5-super-vl:free` and graded the 8 sample rule-based drafts: 6 of 8 passed (see [JUDGE.md](JUDGE.md)). It caught two real problems. **Q-024** tells a shopper with a tree-nut allergy there are "no nut oils" while the balm contains coconut oil, which US labelling classes as a tree nut. **Q-119** doesn't say that the page doesn't name the preservatives. AI drafts need OpenRouter credit (the account had none). Drafter requests are capped at 1,500 tokens to fit a small balance; any failure, including no credit, falls back to the rule-based draft with a note saying why.
 - The offline drafter matches English phrasing with rules. Unusual wording can lead to a holding line instead of an answer. That's the safe failure mode, but it costs the merchant time.
 - **The biggest lever is a second approved source.** 70 of 120 drafts need merchant input, mostly for shipping, stock, returns and certifications. Letting merchants write store-wide answers once (shipping, returns, cruelty-free status) and adding them as an approved source would turn many holding lines into full answers without loosening the rule.
 - To pilot with merchants, measure: approve rate without edits, edit size, time from chat to reply, and any reply a merchant had to correct after sending.

@@ -140,11 +140,11 @@ test("JSON is read even inside code fences", () => {
 test("no judge key: the judge is off", () => withEnv({}, () => assert.equal(judgeConfig(), null)));
 test("the drafter's key alone does not turn on the judge", () =>
   withEnv({ OPENROUTER_API_KEY: "sk-or-v1-drafter" }, () => assert.equal(judgeConfig(), null)));
-test("judge key: separate key, Claude Opus 5.5 by default", () =>
+test("judge key: separate key, free Nemotron by default", () =>
   withEnv({ OPENROUTER_API_KEY: "sk-or-v1-drafter", OPENROUTER_JUDGE_API_KEY: "sk-or-v1-judge" }, () => {
     const cfg = judgeConfig();
     assert.equal(cfg?.apiKey, "sk-or-v1-judge");
-    assert.equal(cfg?.model, "anthropic/claude-opus-5.5");
+    assert.equal(cfg?.model, "nvidia/nemotron-3.5-super-vl:free");
   }));
 test("judge model can be overridden", () =>
   withEnv({ OPENROUTER_JUDGE_API_KEY: "sk-or-v1-judge", OPENROUTER_JUDGE_MODEL: "anthropic/claude-sonnet-5.5" }, () =>
