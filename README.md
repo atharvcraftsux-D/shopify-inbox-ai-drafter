@@ -140,7 +140,7 @@ npm run drafts       # prints every draft (add IDs to filter: npm run drafts Q-0
 
 ## Limits and next steps
 
-- **The AI drafter and the AI judge haven't been run against a live key here.** No key was saved while building, so there is no JUDGE.md yet. Its guardrails are tested offline in `npm test`. If OpenRouter's route rejects the JSON schema option, the drafter asks again with the schema in the prompt; any other failure falls back to the rule-based draft with a note.
+- **Live testing so far (21 Dec 2026):** one AI draft through OpenRouter (Q-119) passed every page check. The judge key was accepted, but the OpenRouter account ran out of credit before the judge could grade, so there is no JUDGE.md yet. Add credits, then run `npm run judge`. Requests are capped at 1,500 tokens so they fit a small balance. If OpenRouter rejects the JSON schema option, the drafter asks again with the schema in the prompt; any other failure, including no credit, falls back to the rule-based draft with a note saying why.
 - The offline drafter matches English phrasing with rules. Unusual wording can lead to a holding line instead of an answer. That's the safe failure mode, but it costs the merchant time.
 - **The biggest lever is a second approved source.** 70 of 120 drafts need merchant input, mostly for shipping, stock, returns and certifications. Letting merchants write store-wide answers once (shipping, returns, cruelty-free status) and adding them as an approved source would turn many holding lines into full answers without loosening the rule.
 - To pilot with merchants, measure: approve rate without edits, edit size, time from chat to reply, and any reply a merchant had to correct after sending.

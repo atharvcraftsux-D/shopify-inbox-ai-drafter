@@ -46,7 +46,7 @@ async function main() {
     } catch (err) {
       row.error = err instanceof JudgeFailed ? err.message : String(err);
       console.log(`${id}  NOT GRADED: ${row.error}`);
-      if (/key was rejected|out of credits/.test(row.error)) {
+      if (/key was rejected|enough credits/.test(row.error)) {
         rows.push(row);
         break;
       }

@@ -7,6 +7,14 @@ import Anthropic from "@anthropic-ai/sdk";
  */
 export const OPENROUTER_BASE_URL = "https://openrouter.ai/api";
 
+/**
+ * Room for the model's thinking plus a short JSON reply. OpenRouter reserves
+ * credit for the full amount up front, so a small cap keeps requests
+ * affordable on a low balance. A reply that hits the cap is rejected and the
+ * rule-based draft is shown.
+ */
+export const DEFAULT_MAX_TOKENS = 1500;
+
 const clients = new Map<string, Anthropic>();
 
 /** One client per key + app title. The title shows in your OpenRouter activity log. */
@@ -39,7 +47,7 @@ export async function askForJson(
   const system = (text: string) => [{ type: "text" as const, text, cache_control: { type: "ephemeral" as const } }];
   const base = {
     model: opts.model,
-    max_tokens: opts.maxTokens ?? 4000,
+    max_tokens: opts.maxTokens ?? DEFAULT_MAX_TOKENS,
     messages: [{ role: "user" as const, content: opts.user }],
   };
   try {
@@ -75,7 +83,7 @@ export function extractJson(text: string): unknown {
 /** A short, merchant-readable reason for an API failure. */
 export function apiErrorNote(err: unknown, service: string, model: string): string {
   if (err instanceof Anthropic.AuthenticationError) return `${service} key was rejected. Check the key in .env.local.`;
-  if (err instanceof Anthropic.APIError && err.status === 402) return `${service} account is out of credits.`;
+  if (err instanceof Anthropic.APIError && err.status === 402) return `${service} account doesn't have enough credits for this request. Add credits at openrouter.ai/settings/credits.`;
   if (err instanceof Anthropic.RateLimitError) return `${service} is rate-limited right now.`;
   if (err instanceof Anthropic.NotFoundError) return `${service} doesn't recognise the model "${model}".`;
   if (err instanceof Anthropic.APIError) return `${service} error (${err.status ?? "network"}).`;
