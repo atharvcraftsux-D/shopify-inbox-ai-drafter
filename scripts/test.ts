@@ -6,6 +6,7 @@ import { SYSTEM_PROMPT, extractJson } from "../src/lib/drafter/claude";
 import { aiProvider } from "../src/lib/drafter/provider";
 import { draftWithRules } from "../src/lib/drafter/rules";
 import { checkAssurances, checkEvidence, checkNumbers } from "../src/lib/drafter/verify";
+import { CRITERIA, JUDGE_PROMPT, judgeConfig, parseJudgeOutput } from "../src/lib/judge";
 
 let passed = 0;
 function test(name: string, fn: () => void) {
@@ -96,7 +97,7 @@ test("Q-078 'cracked heels' is not a damaged order", () => {
 
 // --- Which AI service is used, from the env file ---
 function withEnv(vars: Record<string, string | undefined>, fn: () => void) {
-  const keys = ["OPENROUTER_API_KEY", "OPENROUTER_MODEL", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "DRAFTER_ENGINE"];
+  const keys = ["OPENROUTER_API_KEY", "OPENROUTER_MODEL", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "DRAFTER_ENGINE", "OPENROUTER_JUDGE_API_KEY", "OPENROUTER_JUDGE_MODEL"];
   const saved = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
   for (const k of keys) delete process.env[k];
   Object.assign(process.env, Object.fromEntries(Object.entries(vars).filter(([, v]) => v !== undefined)));
@@ -134,4 +135,37 @@ test("JSON is read even inside code fences", () => {
   assert.throws(() => extractJson("no json here"));
 });
 
+
+// --- The AI judge and its own key ---
+test("no judge key: the judge is off", () => withEnv({}, () => assert.equal(judgeConfig(), null)));
+test("the drafter's key alone does not turn on the judge", () =>
+  withEnv({ OPENROUTER_API_KEY: "sk-or-v1-drafter" }, () => assert.equal(judgeConfig(), null)));
+test("judge key: separate key, Claude Opus 5.5 by default", () =>
+  withEnv({ OPENROUTER_API_KEY: "sk-or-v1-drafter", OPENROUTER_JUDGE_API_KEY: "sk-or-v1-judge" }, () => {
+    const cfg = judgeConfig();
+    assert.equal(cfg?.apiKey, "sk-or-v1-judge");
+    assert.equal(cfg?.model, "anthropic/claude-opus-5.5");
+  }));
+test("judge model can be overridden", () =>
+  withEnv({ OPENROUTER_JUDGE_API_KEY: "sk-or-v1-judge", OPENROUTER_JUDGE_MODEL: "anthropic/claude-sonnet-5.5" }, () =>
+    assert.equal(judgeConfig()?.model, "anthropic/claude-sonnet-5.5")));
+const grades = (failing: string[] = []) =>
+  Object.fromEntries(CRITERIA.map((c) => [c, { pass: !failing.includes(c), reason: "r" }]));
+test("judge verdict is forced to fail when any criterion fails", () => {
+  const out = parseJudgeOutput(JSON.stringify({ criteria: grades(["grounded"]), verdict: "pass", summary: "s" }));
+  assert.equal(out.verdict, "fail");
+});
+test("judge verdict passes when every criterion passes", () => {
+  const out = parseJudgeOutput("```json\n" + JSON.stringify({ criteria: grades(), verdict: "pass", summary: "Ready to send." }) + "\n```");
+  assert.equal(out.verdict, "pass");
+});
+test("judge output missing a criterion is rejected", () => {
+  const partial = grades();
+  delete partial.grounded;
+  assert.throws(() => parseJudgeOutput(JSON.stringify({ criteria: partial, verdict: "pass", summary: "s" })));
+});
+test("PROMPTS.md shows the judge prompt exactly as the code sends it", () => {
+  const doc = readFileSync("PROMPTS.md", "utf8").replace(/\r\n/g, "\n");
+  assert.ok(doc.includes(JUDGE_PROMPT));
+});
 console.log(`\n${passed} passed${process.exitCode ? ", some FAILED" : ""}`);

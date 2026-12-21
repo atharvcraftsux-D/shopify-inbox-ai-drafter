@@ -1,5 +1,5 @@
-import Anthropic from "@anthropic-ai/sdk";
 import { getProduct, getQuestion } from "../data";
+import { apiErrorNote } from "../openrouter";
 import { ClaudeDraftRejected, draftWithClaude } from "./claude";
 import { aiProvider, providerLabel } from "./provider";
 import { draftWithRules } from "./rules";
@@ -46,14 +46,10 @@ export async function draftReply(questionId: string, opts: { fresh?: boolean } =
     claudeCache.set(questionId, draft);
     return draft;
   } catch (err) {
-    let note: string;
-    if (err instanceof ClaudeDraftRejected) note = `AI draft rejected by guardrail: ${err.message}.`;
-    else if (err instanceof Anthropic.AuthenticationError) note = `${service} key was rejected. Check the key in .env.local.`;
-    else if (err instanceof Anthropic.APIError && err.status === 402) note = `${service} account is out of credits.`;
-    else if (err instanceof Anthropic.RateLimitError) note = `${service} is rate-limited right now.`;
-    else if (err instanceof Anthropic.NotFoundError) note = `${service} doesn't recognise the model "${provider.model}".`;
-    else if (err instanceof Anthropic.APIError) note = `${service} error (${err.status ?? "network"}).`;
-    else note = `${service} was unavailable.`;
+    const note =
+      err instanceof ClaudeDraftRejected
+        ? `AI draft rejected by guardrail: ${err.message}.`
+        : apiErrorNote(err, service, provider.model);
     console.warn(`[drafter] ${questionId}: ${note}`, err instanceof Error ? err.message : err);
     return { ...rules.draft, engineNote: `${note} Showing the rule-based draft.` };
   }

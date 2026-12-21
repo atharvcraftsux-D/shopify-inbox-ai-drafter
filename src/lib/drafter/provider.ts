@@ -10,7 +10,6 @@ export type AiProvider =
   | { kind: "openrouter"; apiKey: string; model: string }
   | { kind: "anthropic"; model: string };
 
-export const OPENROUTER_BASE_URL = "https://openrouter.ai/api";
 export const DEFAULT_OPENROUTER_MODEL = "anthropic/claude-opus-5.5";
 export const ANTHROPIC_MODEL = "claude-opus-5-5";
 

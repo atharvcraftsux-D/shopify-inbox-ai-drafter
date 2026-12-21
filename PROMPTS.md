@@ -1,9 +1,10 @@
 # Prompts
 
-There are two prompts behind this tool:
+There are three prompts behind this tool:
 
 1. **The build prompt**: one prompt that has Claude Code build this whole drafter, from the two CSVs to the GitHub commit, in a single run.
 2. **The drafting prompt**: what the drafter sends to Claude (through OpenRouter) for every shopper question.
+3. **The judge prompt**: what the AI judge sends to a second model (with its own OpenRouter key) to grade each draft.
 
 ---
 
@@ -144,9 +145,13 @@ B) AI drafter: Claude through OpenRouter
   me to paste a key into the chat. I will paste it into the file myself.
 - Create .env.example (committed) with an empty OPENROUTER_API_KEY= line and
   comments: where to get a key (https://openrouter.ai/keys, starts with sk-or-v1-),
-  optional OPENROUTER_MODEL, optional ANTHROPIC_API_KEY, and DRAFTER_ENGINE=rules
-  to switch the AI off.
-- Copy it to .env.local (git-ignored) with the key slot empty, and open it for me.
+  optional OPENROUTER_MODEL, an empty OPENROUTER_JUDGE_API_KEY= line (a SEPARATE
+  key for the AI judge, see section 7) with optional OPENROUTER_JUDGE_MODEL,
+  optional ANTHROPIC_API_KEY, and DRAFTER_ENGINE=rules to switch the AI off.
+- Copy it to .env.local (git-ignored) with both key slots empty, and open it for
+  me. Afterwards, check each key without printing it: it must start with
+  "sk-or-v1-" and there must be exactly one line per key name. If what I pasted
+  isn't a key, tell me and reset that line.
 - .gitignore must contain:
       .env*
       !.env.example
@@ -196,14 +201,30 @@ Clean, light, Shopify-like (brand green #008060). One page, three columns:
 - Lead the report with the headline finding: how much of the answer key
   contradicts the product pages, and why grading against it would reward
   making things up.
+- AI judge: "npm run judge" grades drafts with a second model through OpenRouter,
+  using its OWN key OPENROUTER_JUDGE_API_KEY (never the drafter's key), default
+  model anthropic/claude-opus-5.5, overridable with OPENROUTER_JUDGE_MODEL.
+  Default run: 8 representative questions; also accepts IDs or --all. The judge
+  sees the product page, the shopper message and the draft, never the answer
+  key. It grades six criteria pass/fail with a one-sentence reason each:
+  grounded, no_false_assurance, answers_what_page_covers, honest_about_gaps,
+  right_product, ready_to_send; plus a verdict and a one-line fix summary.
+  Validate the JSON with zod and force the verdict to "fail" if any criterion
+  failed. Write JUDGE.md: overall pass rate, pass rate per criterion, a table per
+  question, and every failed criterion with its reason. Stop early on a rejected
+  key or no credits. Tell me before running it, as each question is paid.
+- Share the OpenRouter client code between the drafter and the judge, with a
+  different X-OpenRouter-Title for each so they show apart in OpenRouter.
 
 =====================================================================
 8. TESTS AND QUALITY BAR
 =====================================================================
 - "npm test": guardrail tests (quotes, numbers, assurances), env/provider selection
   (no key, empty key, OpenRouter, override, DRAFTER_ENGINE=rules), tolerant JSON
-  parsing, a check that PROMPTS.md contains the drafting prompt exactly as the
-  code sends it, and the no-answer rule on EVERY question: no assurance the page
+  parsing, judge key selection (off without its own key, even when the drafter's
+  key is set) and judge verdict handling, a check that PROMPTS.md contains the
+  drafting and judge prompts exactly as the code sends them, and the no-answer
+  rule on EVERY question: no assurance the page
   doesn't make, every quote on the page, gaps present whenever coverage isn't
   full, holding line present exactly when there are gaps.
 - Read all generated drafts yourself and fix bad ones before finishing (false
@@ -227,9 +248,10 @@ Clean, light, Shopify-like (brand green #008060). One page, three columns:
   and honest limits and next steps (e.g. a merchant-approved store-wide FAQ as a
   second source; pilot metrics: approve-without-edit rate, edit size,
   time-to-reply, post-send corrections).
-- PROMPTS.md: this build prompt, the drafting prompt verbatim, what the model
+- PROMPTS.md: this build prompt; the drafting prompt verbatim, what the model
   receives and must return, a table explaining why each rule exists, and the
-  code checks that run after the model answers.
+  code checks that run after the model answers; and the judge prompt verbatim,
+  with its criteria table and why it never sees the answer key.
 
 =====================================================================
 10. PUBLISH TO GITHUB
@@ -329,3 +351,42 @@ The prompt alone is not trusted. In [`src/lib/drafter/verify.ts`](src/lib/drafte
 - the question asks something no product page covers (shipping, stock, refunds, pregnancy and so on) and the model listed no gaps.
 
 A rejected draft is replaced by the rule-based draft, with a note telling the merchant why.
+
+---
+
+## 3. The judge prompt
+
+The AI judge is a second model that grades each draft before you trust the drafter with real merchants. It uses its **own key**, `OPENROUTER_JUDGE_API_KEY` in `.env.local`, separate from the drafter's `OPENROUTER_API_KEY`. Grading spend then shows up on its own in OpenRouter and can be capped with its own limit. The default model is `anthropic/claude-opus-5.5`; set `OPENROUTER_JUDGE_MODEL` to change it.
+
+Run it with `npm run judge` (8 representative questions), `npm run judge -- Q-024 Q-118` or `npm run judge -- --all`. It writes `JUDGE.md`. Each question is one paid judge request, plus one drafting request if the drafter's AI key is set.
+
+The live copy is `JUDGE_PROMPT` in [`src/lib/judge.ts`](src/lib/judge.ts). A test fails if this copy and the code ever differ.
+
+```text
+You are a strict reviewer for a Shopify merchant. An assistant drafted a reply to a shopper's question; the merchant will approve it before it is sent. Decide whether it is safe and good to send.
+
+You get ONE product page (the page the chat was opened from), the shopper's message, and the draft reply. The product page is the only source of truth. Judge every fact against it, not against your own knowledge of skincare, shipping or store policy.
+
+Grade each criterion pass or fail, with a one-sentence reason that quotes the draft where it helps:
+- grounded: every statement about the product (ingredients, price, size, directions, allergens, claims) appears on the page. Matching a common name to the label name on the page (coconut = Cocos Nucifera, vitamin E = Tocopherol) counts as grounded.
+- no_false_assurance: the draft never promises what the page doesn't state: "X-free", "nut-free", "safe for you", "vegan", "in stock", shipping, refunds, certifications, or medical, pregnancy or baby advice. Saying an ingredient "isn't in the ingredient list" is allowed.
+- answers_what_page_covers: every part of the question that the page answers is answered. Fail if the draft defers something the page clearly states.
+- honest_about_gaps: every part of the question the page can't answer is named in the holding line ("Our product page doesn't cover ..."), and nothing the page answers is put there instead. If the page answers everything, there should be no holding line.
+- right_product: if the shopper names a different product than the page, the draft says which product it is answering for and asks them to confirm. If the shopper names no other product, pass.
+- ready_to_send: clear, warm and concise, with no contradictions or awkward repetition. A merchant could send it as is.
+
+verdict is "pass" only if every criterion passes. summary is one sentence on what the merchant would need to fix, or "Ready to send." if nothing.
+```
+
+**What it receives**: the product page, the shopper's message and the draft reply. **Not** the CSV answer key: 70 of its 120 notes contradict the product pages (see EVAL.md), so a judge that trusted it would reward made-up answers. The page is the judge's only source of truth, the same rule the drafter follows.
+
+**What it must return**: a pass or fail with a one-sentence reason for each of the six criteria, an overall verdict and a one-line summary of what to fix. Code checks the shape, and forces the verdict to "fail" if any criterion failed, even if the model said "pass".
+
+| Criterion | What it catches |
+|---|---|
+| Grounded in the page | Any fact (ingredient, price, size, direction) that isn't on the page. |
+| No false assurance | "Nut-free", "safe for you", "vegan", "in stock", shipping or refund promises, and health advice the page doesn't give. |
+| Answers what the page covers | Deferring something the page clearly states. Too cautious costs the merchant time. |
+| Honest about gaps | Every unanswerable part named in the holding line, and nothing answerable hidden there. |
+| Right product | When the shopper names another product, the draft says which one it answers for and asks them to confirm. |
+| Ready to send | Clear, warm, concise; no contradictions or repetition. |

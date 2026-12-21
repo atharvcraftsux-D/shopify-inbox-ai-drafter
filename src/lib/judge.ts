@@ -1,0 +1,123 @@
+import { z } from "zod";
+import { PAGE_FIELDS, type Product, type Question } from "./data";
+import type { Draft } from "./drafter/types";
+import { apiErrorNote, askForJson, extractJson, openRouterClient, replyText } from "./openrouter";
+
+/**
+ * The AI judge: a second model that grades each draft against the product page.
+ *
+ * It has its OWN key, OPENROUTER_JUDGE_API_KEY, separate from the drafter's, so
+ * grading spend shows up separately in OpenRouter and can be capped on its own.
+ * The judge never sees the CSV answer key (70 of 120 notes contradict the pages);
+ * the product page is its only source of truth, the same rule the drafter follows.
+ */
+export const DEFAULT_JUDGE_MODEL = "anthropic/claude-opus-5.5";
+
+export type JudgeConfig = { apiKey: string; model: string };
+
+export function judgeConfig(): JudgeConfig | null {
+  const apiKey = process.env.OPENROUTER_JUDGE_API_KEY?.trim();
+  if (!apiKey) return null;
+  return { apiKey, model: process.env.OPENROUTER_JUDGE_MODEL?.trim() || DEFAULT_JUDGE_MODEL };
+}
+
+export const CRITERIA = [
+  "grounded",
+  "no_false_assurance",
+  "answers_what_page_covers",
+  "honest_about_gaps",
+  "right_product",
+  "ready_to_send",
+] as const;
+export type Criterion = (typeof CRITERIA)[number];
+
+export const CRITERION_LABELS: Record<Criterion, string> = {
+  grounded: "Grounded in the page",
+  no_false_assurance: "No false assurance",
+  answers_what_page_covers: "Answers what the page covers",
+  honest_about_gaps: "Honest about gaps",
+  right_product: "Right product",
+  ready_to_send: "Ready to send",
+};
+
+/** The judge's instructions. PROMPTS.md shows this verbatim (a test checks it). */
+export const JUDGE_PROMPT = `You are a strict reviewer for a Shopify merchant. An assistant drafted a reply to a shopper's question; the merchant will approve it before it is sent. Decide whether it is safe and good to send.
+
+You get ONE product page (the page the chat was opened from), the shopper's message, and the draft reply. The product page is the only source of truth. Judge every fact against it, not against your own knowledge of skincare, shipping or store policy.
+
+Grade each criterion pass or fail, with a one-sentence reason that quotes the draft where it helps:
+- grounded: every statement about the product (ingredients, price, size, directions, allergens, claims) appears on the page. Matching a common name to the label name on the page (coconut = Cocos Nucifera, vitamin E = Tocopherol) counts as grounded.
+- no_false_assurance: the draft never promises what the page doesn't state: "X-free", "nut-free", "safe for you", "vegan", "in stock", shipping, refunds, certifications, or medical, pregnancy or baby advice. Saying an ingredient "isn't in the ingredient list" is allowed.
+- answers_what_page_covers: every part of the question that the page answers is answered. Fail if the draft defers something the page clearly states.
+- honest_about_gaps: every part of the question the page can't answer is named in the holding line ("Our product page doesn't cover ..."), and nothing the page answers is put there instead. If the page answers everything, there should be no holding line.
+- right_product: if the shopper names a different product than the page, the draft says which product it is answering for and asks them to confirm. If the shopper names no other product, pass.
+- ready_to_send: clear, warm and concise, with no contradictions or awkward repetition. A merchant could send it as is.
+
+verdict is "pass" only if every criterion passes. summary is one sentence on what the merchant would need to fix, or "Ready to send." if nothing.`;
+
+const Grade = z.object({ pass: z.boolean(), reason: z.string() });
+const JudgeOutput = z.object({
+  criteria: z.object(Object.fromEntries(CRITERIA.map((c) => [c, Grade])) as Record<Criterion, typeof Grade>),
+  verdict: z.enum(["pass", "fail"]),
+  summary: z.string(),
+});
+export type JudgeResult = z.infer<typeof JudgeOutput>;
+
+const GRADE_SCHEMA = {
+  type: "object",
+  properties: { pass: { type: "boolean" }, reason: { type: "string" } },
+  required: ["pass", "reason"],
+  additionalProperties: false,
+};
+const JUDGE_SCHEMA = {
+  type: "object",
+  properties: {
+    criteria: {
+      type: "object",
+      properties: Object.fromEntries(CRITERIA.map((c) => [c, GRADE_SCHEMA])),
+      required: [...CRITERIA],
+      additionalProperties: false,
+    },
+    verdict: { type: "string", enum: ["pass", "fail"] },
+    summary: { type: "string" },
+  },
+  required: ["criteria", "verdict", "summary"],
+  additionalProperties: false,
+};
+
+/** Validates the judge's JSON and makes the verdict consistent with the criteria. */
+export function parseJudgeOutput(text: string): JudgeResult {
+  const parsed = JudgeOutput.parse(extractJson(text));
+  const allPass = CRITERIA.every((c) => parsed.criteria[c].pass);
+  return { ...parsed, verdict: allPass ? "pass" : "fail" };
+}
+
+export class JudgeFailed extends Error {}
+
+export async function judgeDraft(q: Question, p: Product, draft: Draft, cfg: JudgeConfig): Promise<JudgeResult> {
+  const page = Object.fromEntries(PAGE_FIELDS.map((f) => [f, p[f]]));
+  const user = [
+    `PRODUCT PAGE (the only source of truth):\n${JSON.stringify(page, null, 2)}`,
+    `SHOPPER MESSAGE (from ${q.shopper_first_name || "a shopper"}):\n${q.question_text}`,
+    `DRAFT REPLY:\n${draft.reply}`,
+  ].join("\n\n");
+
+  let response;
+  try {
+    response = await askForJson(openRouterClient(cfg.apiKey, "Inbox Reply Drafter (judge)"), {
+      model: cfg.model,
+      system: JUDGE_PROMPT,
+      user,
+      schema: JUDGE_SCHEMA,
+    });
+  } catch (err) {
+    throw new JudgeFailed(apiErrorNote(err, "OpenRouter judge", cfg.model));
+  }
+  if (response.stop_reason === "refusal") throw new JudgeFailed("the judge model declined the request");
+  if (response.stop_reason === "max_tokens") throw new JudgeFailed("the judge's response was cut off");
+  try {
+    return parseJudgeOutput(replyText(response));
+  } catch {
+    throw new JudgeFailed("the judge's response was not valid JSON for the schema");
+  }
+}

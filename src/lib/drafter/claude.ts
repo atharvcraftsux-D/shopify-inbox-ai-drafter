@@ -3,7 +3,8 @@ import { z } from "zod";
 import { PAGE_FIELDS, type Product, type Question } from "../data";
 import { composeReply, mismatchNotice } from "./policy";
 import type { RuleAnalysis } from "./rules";
-import { OPENROUTER_BASE_URL, type AiProvider } from "./provider";
+import { askForJson, extractJson, openRouterClient, replyText, type ModelReply } from "../openrouter";
+import type { AiProvider } from "./provider";
 import type { Draft } from "./types";
 import { checkAssurances, checkEvidence, checkNumbers } from "./verify";
 
@@ -55,88 +56,29 @@ const JSON_SCHEMA = {
   additionalProperties: false,
 } as const;
 
-// Used only if OpenRouter's route to the model doesn't accept a JSON schema:
-// the same contract, asked for in words. The zod check below still enforces it.
-const JSON_INSTRUCTIONS = `
+export { extractJson };
 
-Reply with ONLY a JSON object, no other text and no code fences, matching this JSON Schema:
-${JSON.stringify(JSON_SCHEMA)}`;
-
-const clients = new Map<string, Anthropic>();
-
-/**
- * OpenRouter accepts Anthropic-style requests at https://openrouter.ai/api,
- * so the same SDK talks to either service; only the address and key differ.
- */
-function getClient(provider: AiProvider): Anthropic {
-  const cacheKey = provider.kind === "openrouter" ? `openrouter:${provider.apiKey}` : "anthropic";
-  let client = clients.get(cacheKey);
-  if (!client) {
-    client =
-      provider.kind === "openrouter"
-        ? new Anthropic({
-            apiKey: null,
-            authToken: provider.apiKey,
-            baseURL: OPENROUTER_BASE_URL,
-            defaultHeaders: { "X-OpenRouter-Title": "Inbox Reply Drafter" },
-          })
-        : new Anthropic();
-    clients.set(cacheKey, client);
-  }
-  return client;
-}
-
-type ModelReply = { stop_reason: string | null; content: Array<{ type: string; text?: string }> };
+let anthropicClient: Anthropic | null = null;
 
 async function requestDraft(provider: AiProvider, userContent: string): Promise<ModelReply> {
-  const client = getClient(provider);
-  const system = (text: string) => [{ type: "text" as const, text, cache_control: { type: "ephemeral" as const } }];
-  const messages = [{ role: "user" as const, content: userContent }];
-
-  if (provider.kind === "anthropic") {
-    return client.beta.messages.create({
+  if (provider.kind === "openrouter") {
+    return askForJson(openRouterClient(provider.apiKey, "Inbox Reply Drafter"), {
       model: provider.model,
-      max_tokens: 4000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      system: system(SYSTEM_PROMPT),
-      output_config: { effort: "medium", format: { type: "json_schema", schema: JSON_SCHEMA } },
-      messages,
+      system: SYSTEM_PROMPT,
+      user: userContent,
+      schema: JSON_SCHEMA,
     });
   }
-
-  // OpenRouter: ask for schema-constrained JSON first. If the route rejects
-  // that option (400), ask again with the schema written into the prompt.
-  try {
-    return await client.messages.create({
-      model: provider.model,
-      max_tokens: 4000,
-      system: system(SYSTEM_PROMPT),
-      output_config: { format: { type: "json_schema", schema: JSON_SCHEMA } },
-      messages,
-    });
-  } catch (err) {
-    if (!(err instanceof Anthropic.BadRequestError)) throw err;
-    return client.messages.create({
-      model: provider.model,
-      max_tokens: 4000,
-      system: system(SYSTEM_PROMPT + JSON_INSTRUCTIONS),
-      messages,
-    });
-  }
-}
-
-/** Pulls the JSON object out of a reply, tolerating code fences or stray text. */
-export function extractJson(text: string): unknown {
-  const trimmed = text.trim();
-  try {
-    return JSON.parse(trimmed);
-  } catch {
-    const start = trimmed.indexOf("{");
-    const end = trimmed.lastIndexOf("}");
-    if (start === -1 || end <= start) throw new Error("no JSON object found");
-    return JSON.parse(trimmed.slice(start, end + 1));
-  }
+  anthropicClient ??= new Anthropic();
+  return anthropicClient.beta.messages.create({
+    model: provider.model,
+    max_tokens: 4000,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
+    output_config: { effort: "medium", format: { type: "json_schema", schema: JSON_SCHEMA } },
+    messages: [{ role: "user", content: userContent }],
+  });
 }
 
 export class ClaudeDraftRejected extends Error {}
@@ -157,7 +99,7 @@ export async function draftWithClaude(q: Question, p: Product, rules: RuleAnalys
 
   if (response.stop_reason === "refusal") throw new ClaudeDraftRejected("model declined the request");
   if (response.stop_reason === "max_tokens") throw new ClaudeDraftRejected("response was cut off");
-  const text = response.content.flatMap((blk) => (blk.type === "text" && blk.text ? [blk.text] : [])).join("");
+  const text = replyText(response);
   let parsed: z.infer<typeof OutputSchema>;
   try {
     parsed = OutputSchema.parse(extractJson(text));

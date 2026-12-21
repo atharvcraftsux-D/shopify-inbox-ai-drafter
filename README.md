@@ -92,6 +92,23 @@ npm run try-ai       # drafts 4 sample questions with the AI to check the key (p
 
 Without a key, the app runs the offline rule-based drafter.
 
+### The AI judge (its own key)
+
+`npm run judge` has a second model grade each draft against the product page, on six pass/fail criteria: grounded in the page, no false assurance, answers what the page covers, honest about gaps, right product, and ready to send. It writes `JUDGE.md` with the overall pass rate, the pass rate per criterion and the reason for every failure.
+
+The judge uses its **own** OpenRouter key, so grading spend is tracked and capped apart from drafting:
+
+1. Create a second key at https://openrouter.ai/keys (you can give it its own credit limit).
+2. Paste it after `OPENROUTER_JUDGE_API_KEY=` in `.env.local`. Optional: `OPENROUTER_JUDGE_MODEL` (default `anthropic/claude-opus-5.5`).
+
+```bash
+npm run judge                  # 8 representative questions (paid requests)
+npm run judge -- Q-024 Q-118   # specific questions
+npm run judge -- --all         # all 120
+```
+
+The judge never sees the CSV answer key, because 70 of its 120 notes contradict the product pages. The judge prompt and the reason for each criterion are in [PROMPTS.md](PROMPTS.md).
+
 Other commands:
 
 ```bash
@@ -108,19 +125,22 @@ npm run drafts       # prints every draft (add IDs to filter: npm run drafts Q-0
 | `src/lib/drafter/policy.ts` | The no-answer rule and all fixed wording |
 | `src/lib/drafter/rules.ts` | Offline drafter |
 | `PROMPTS.md` | The build prompt and the drafting prompt, with the reason for each rule |
-| `.env.example` | Where the OpenRouter key goes (copy to `.env.local`) |
+| `.env.example` | Where the OpenRouter drafter and judge keys go (copy to `.env.local`) |
+| `src/lib/openrouter.ts` | OpenRouter connection shared by the drafter and the judge |
 | `src/lib/drafter/provider.ts` | Picks OpenRouter, Anthropic or offline rules from the env file |
 | `src/lib/drafter/claude.ts` | AI drafter: the drafting prompt and structured output |
 | `src/lib/drafter/verify.ts` | Guardrails every AI draft must pass |
 | `src/lib/drafter/mismatch.ts` | Detects when the shopper names a different product |
 | `src/lib/drafter/ingredients.ts` | Shopper word → label name dictionary |
 | `src/lib/eval.ts` | Scoring and answer-key checks |
+| `src/lib/judge.ts` | AI judge: its key, prompt, criteria and output checks |
+| `scripts/judge.ts` | `npm run judge`: grades drafts and writes JUDGE.md |
 | `src/app/inbox.tsx` | Merchant inbox UI |
 | `src/app/api/draft/route.ts` | `POST /api/draft` returns a draft; never sends anything |
 
 ## Limits and next steps
 
-- **The AI path hasn't been run against a live key here.** Its guardrails are tested offline in `npm test`. If OpenRouter's route rejects the JSON schema option, the drafter asks again with the schema in the prompt; any other failure falls back to the rule-based draft with a note.
+- **The AI drafter and the AI judge haven't been run against a live key here.** No key was saved while building, so there is no JUDGE.md yet. Its guardrails are tested offline in `npm test`. If OpenRouter's route rejects the JSON schema option, the drafter asks again with the schema in the prompt; any other failure falls back to the rule-based draft with a note.
 - The offline drafter matches English phrasing with rules. Unusual wording can lead to a holding line instead of an answer. That's the safe failure mode, but it costs the merchant time.
 - **The biggest lever is a second approved source.** 70 of 120 drafts need merchant input, mostly for shipping, stock, returns and certifications. Letting merchants write store-wide answers once (shipping, returns, cruelty-free status) and adding them as an approved source would turn many holding lines into full answers without loosening the rule.
 - To pilot with merchants, measure: approve rate without edits, edit size, time from chat to reply, and any reply a merchant had to correct after sending.

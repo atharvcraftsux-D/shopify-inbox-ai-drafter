@@ -1,0 +1,83 @@
+import Anthropic from "@anthropic-ai/sdk";
+
+/**
+ * Shared OpenRouter plumbing for the drafter and the judge. OpenRouter accepts
+ * Anthropic-style requests at https://openrouter.ai/api, so the official
+ * Anthropic SDK talks to it; only the address and the key differ.
+ */
+export const OPENROUTER_BASE_URL = "https://openrouter.ai/api";
+
+const clients = new Map<string, Anthropic>();
+
+/** One client per key + app title. The title shows in your OpenRouter activity log. */
+export function openRouterClient(apiKey: string, appTitle: string): Anthropic {
+  const cacheKey = `${appTitle}:${apiKey}`;
+  let client = clients.get(cacheKey);
+  if (!client) {
+    client = new Anthropic({
+      apiKey: null,
+      authToken: apiKey,
+      baseURL: OPENROUTER_BASE_URL,
+      defaultHeaders: { "X-OpenRouter-Title": appTitle },
+    });
+    clients.set(cacheKey, client);
+  }
+  return client;
+}
+
+export type ModelReply = { stop_reason: string | null; content: Array<{ type: string; text?: string }> };
+
+/**
+ * Asks for JSON matching `schema`. First with schema-constrained output; if the
+ * route rejects that option (400), again with the schema written into the prompt.
+ * The caller still validates the result.
+ */
+export async function askForJson(
+  client: Anthropic,
+  opts: { model: string; system: string; user: string; schema: Record<string, unknown>; maxTokens?: number },
+): Promise<ModelReply> {
+  const system = (text: string) => [{ type: "text" as const, text, cache_control: { type: "ephemeral" as const } }];
+  const base = {
+    model: opts.model,
+    max_tokens: opts.maxTokens ?? 4000,
+    messages: [{ role: "user" as const, content: opts.user }],
+  };
+  try {
+    return await client.messages.create({
+      ...base,
+      system: system(opts.system),
+      output_config: { format: { type: "json_schema", schema: opts.schema } },
+    });
+  } catch (err) {
+    if (!(err instanceof Anthropic.BadRequestError)) throw err;
+    const instructions = `\n\nReply with ONLY a JSON object, no other text and no code fences, matching this JSON Schema:\n${JSON.stringify(opts.schema)}`;
+    return client.messages.create({ ...base, system: system(opts.system + instructions) });
+  }
+}
+
+export function replyText(reply: ModelReply): string {
+  return reply.content.flatMap((blk) => (blk.type === "text" && blk.text ? [blk.text] : [])).join("");
+}
+
+/** Pulls the JSON object out of a reply, tolerating code fences or stray text. */
+export function extractJson(text: string): unknown {
+  const trimmed = text.trim();
+  try {
+    return JSON.parse(trimmed);
+  } catch {
+    const start = trimmed.indexOf("{");
+    const end = trimmed.lastIndexOf("}");
+    if (start === -1 || end <= start) throw new Error("no JSON object found");
+    return JSON.parse(trimmed.slice(start, end + 1));
+  }
+}
+
+/** A short, merchant-readable reason for an API failure. */
+export function apiErrorNote(err: unknown, service: string, model: string): string {
+  if (err instanceof Anthropic.AuthenticationError) return `${service} key was rejected. Check the key in .env.local.`;
+  if (err instanceof Anthropic.APIError && err.status === 402) return `${service} account is out of credits.`;
+  if (err instanceof Anthropic.RateLimitError) return `${service} is rate-limited right now.`;
+  if (err instanceof Anthropic.NotFoundError) return `${service} doesn't recognise the model "${model}".`;
+  if (err instanceof Anthropic.APIError) return `${service} error (${err.status ?? "network"}).`;
+  return `${service} was unavailable.`;
+}
