@@ -105,23 +105,74 @@ export class JudgeFailed extends Error {
   }
 }
 
-export async function judgeDraft(q: Question, p: Product, draft: Draft, cfg: JudgeConfig): Promise<JudgeResult> {
-  const page = Object.fromEntries(PAGE_FIELDS.map((f) => [f, p[f]]));
-  const user = [
-    `PRODUCT PAGE (the only source of truth):\n${JSON.stringify(page, null, 2)}`,
-    `SHOPPER MESSAGE (from ${q.shopper_first_name || "a shopper"}):\n${q.question_text}`,
-    `DRAFT REPLY:\n${draft.reply}`,
-  ].join("\n\n");
+/** One draft to grade in a batch. */
+export type JudgeItem = { q: Question; p: Product; draft: Draft };
+
+/** How many drafts go in one judge request. */
+export const JUDGE_BATCH_SIZE = 10;
+
+/** Added to JUDGE_PROMPT when several drafts are graded in one request. PROMPTS.md shows it verbatim. */
+export const JUDGE_BATCH_PROMPT = `You will get up to 10 items in one message. Each item has a question_id and its OWN product page, shopper message and draft reply. Grade every item on its own, against its own product page only; never let one item's page or answer affect another's.
+
+Return a JSON array with exactly one object per item, in the same order, each with the item's question_id, its criteria, verdict and summary.`;
+
+const BATCH_SCHEMA = {
+  type: "array",
+  items: {
+    type: "object",
+    properties: { question_id: { type: "string" }, ...JUDGE_SCHEMA.properties },
+    required: ["question_id", ...JUDGE_SCHEMA.required],
+    additionalProperties: false,
+  },
+};
+
+/**
+ * Reads a batch reply: one result per question_id that was asked about.
+ * Items that are missing or malformed are left out, so the caller grades them again later.
+ */
+export function parseJudgeBatch(text: string, ids: string[]): Map<string, JudgeResult> {
+  const out = new Map<string, JudgeResult>();
+  const parsed = extractJson(text, "[");
+  const list = Array.isArray(parsed) ? parsed : [];
+  for (const item of list) {
+    const id = (item as { question_id?: unknown })?.question_id;
+    if (typeof id !== "string" || !ids.includes(id) || out.has(id)) continue;
+    try {
+      out.set(id, parseJudgeOutput(JSON.stringify(item)));
+    } catch {
+      // malformed item: left ungraded
+    }
+  }
+  return out;
+}
+
+/**
+ * Grades up to JUDGE_BATCH_SIZE drafts in ONE OpenRouter request. The SDK's own
+ * retries are off: the caller decides when to wait and retry (see scripts/judge.ts).
+ */
+export async function judgeBatch(items: JudgeItem[], cfg: JudgeConfig): Promise<Map<string, JudgeResult>> {
+  const user = items
+    .map(({ q, p, draft }) =>
+      [
+        `=== ITEM question_id: ${q.question_id} ===`,
+        `PRODUCT PAGE (the only source of truth for this item):\n${JSON.stringify(Object.fromEntries(PAGE_FIELDS.map((f) => [f, p[f]])), null, 2)}`,
+        `SHOPPER MESSAGE (from ${q.shopper_first_name || "a shopper"}):\n${q.question_text}`,
+        `DRAFT REPLY:\n${draft.reply}`,
+      ].join("\n\n"),
+    )
+    .join("\n\n");
 
   let response;
   try {
-    response = await askForJson(openRouterClient(cfg.apiKey, "Inbox Reply Drafter (judge)"), {
+    response = await askForJson(openRouterClient(cfg.apiKey, "Inbox Reply Drafter (judge)", { maxRetries: 0 }), {
       model: cfg.model,
-      system: JUDGE_PROMPT,
+      system: `${JUDGE_PROMPT}\n\n${JUDGE_BATCH_PROMPT}`,
       user,
-      schema: JUDGE_SCHEMA,
-      // Free models cost nothing per token, so give a reasoning model room to finish.
-      maxTokens: cfg.model.endsWith(":free") ? 8000 : undefined,
+      schema: BATCH_SCHEMA,
+      structured: false, // the structured-output option takes a JSON object, not an array
+      // Free models cost nothing per token, so give a reasoning model room for ten grades.
+      maxTokens: cfg.model.endsWith(":free") ? 32000 : 8000,
+      timeoutMs: 15 * 60 * 1000,
     });
   } catch (err) {
     throw new JudgeFailed(apiErrorNote(err, "OpenRouter judge", cfg.model), apiErrorKind(err));
@@ -129,8 +180,8 @@ export async function judgeDraft(q: Question, p: Product, draft: Draft, cfg: Jud
   if (response.stop_reason === "refusal") throw new JudgeFailed("the judge model declined the request");
   if (response.stop_reason === "max_tokens") throw new JudgeFailed("the judge's response was cut off");
   try {
-    return parseJudgeOutput(replyText(response));
+    return parseJudgeBatch(replyText(response), items.map((i) => i.q.question_id));
   } catch {
-    throw new JudgeFailed("the judge's response was not valid JSON for the schema");
+    throw new JudgeFailed("the judge's response was not a valid JSON array");
   }
 }

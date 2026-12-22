@@ -105,10 +105,11 @@ The judge uses its **own** OpenRouter key, so grading spend is tracked and cappe
 npm run judge                  # 8 representative questions
 npm run judge -- Q-024 Q-118   # specific questions
 npm run judge -- --all         # all 120
+npm run judge -- --ungraded    # only questions with no saved grade yet
 npm run judge -- --all --fresh # grade all 120 again, ignoring saved grades
 ```
 
-The free model allows only a limited number of requests a day (OpenRouter sets the limit), so all 120 can take more than one day. Each grade is saved to `JUDGE.json` as soon as it arrives. On a rate limit the judge waits a minute and tries once more; if it's still limited it stops, and running the same command again later carries on from that question. A saved grade is reused only while the draft and judge model are unchanged, so fixing a draft gets it graded again. Notes below the marker line at the end of `JUDGE.md` are kept when the report is rewritten.
+The judge grades 10 drafts per OpenRouter request (one JSON array, one verdict per question_id), so all 120 take 12 requests instead of 120. That matters because the free model allows only a limited number of requests a day (OpenRouter sets the limit). It waits 10 seconds between batches. On a rate limit (429) it waits 60 seconds and retries that batch, up to 3 times; if it's still limited it stops, and running the same command again later carries on. Each batch's grades are saved to `JUDGE.json` as soon as they arrive. A saved grade is reused only while the draft and judge model are unchanged, so fixing a draft gets it graded again. Notes below the marker line at the end of `JUDGE.md` are kept when the report is rewritten.
 
 The judge never sees the CSV answer key, because 70 of its 120 notes contradict the product pages. The judge prompt and the reason for each criterion are in [PROMPTS.md](PROMPTS.md).
 

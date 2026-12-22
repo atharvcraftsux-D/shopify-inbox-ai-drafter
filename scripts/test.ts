@@ -6,7 +6,16 @@ import { SYSTEM_PROMPT, extractJson } from "../src/lib/drafter/claude";
 import { aiProvider } from "../src/lib/drafter/provider";
 import { draftWithRules } from "../src/lib/drafter/rules";
 import { checkAssurances, checkEvidence, checkNumbers } from "../src/lib/drafter/verify";
-import { CRITERIA, JUDGE_PROMPT, judgeConfig, parseJudgeOutput, type JudgeResult } from "../src/lib/judge";
+import {
+  CRITERIA,
+  JUDGE_BATCH_PROMPT,
+  JUDGE_BATCH_SIZE,
+  JUDGE_PROMPT,
+  judgeConfig,
+  parseJudgeBatch,
+  parseJudgeOutput,
+  type JudgeResult,
+} from "../src/lib/judge";
 import { draftHash, reusableGrade, type JudgeStore } from "../src/lib/judge-store";
 import { apiErrorKind } from "../src/lib/openrouter";
 import Anthropic from "@anthropic-ai/sdk";
@@ -211,6 +220,30 @@ test("judge output missing a criterion is rejected", () => {
 test("PROMPTS.md shows the judge prompt exactly as the code sends it", () => {
   const doc = readFileSync("PROMPTS.md", "utf8").replace(/\r\n/g, "\n");
   assert.ok(doc.includes(JUDGE_PROMPT));
+});
+
+// --- Batch grading: one JSON array, one verdict per question_id ---
+const item = (id: string, failing: string[] = []) => ({ question_id: id, criteria: grades(failing), verdict: "pass", summary: "s" });
+test("a batch reply is read per question_id, verdicts forced to match the criteria", () => {
+  const out = parseJudgeBatch(JSON.stringify([item("Q-001"), item("Q-002", ["grounded"])]), ["Q-001", "Q-002"]);
+  assert.equal(out.get("Q-001")?.verdict, "pass");
+  assert.equal(out.get("Q-002")?.verdict, "fail");
+});
+test("a batch reply in a code fence still parses", () => {
+  assert.equal(parseJudgeBatch("```json\n" + JSON.stringify([item("Q-003")]) + "\n```", ["Q-003"]).size, 1);
+});
+test("batch items not asked about, repeated or malformed are left out", () => {
+  const bad = { question_id: "Q-002", verdict: "pass" };
+  const out = parseJudgeBatch(JSON.stringify([item("Q-001"), item("Q-001", ["grounded"]), item("Q-999"), bad]), ["Q-001", "Q-002"]);
+  assert.deepEqual([...out.keys()], ["Q-001"]);
+  assert.equal(out.get("Q-001")?.verdict, "pass"); // first answer for an ID wins
+});
+test("a batch reply that isn't an array grades nothing", () => {
+  assert.equal(parseJudgeBatch(JSON.stringify(item("Q-001")), ["Q-001"]).size, 0);
+});
+test("batches hold 10 drafts", () => assert.equal(JUDGE_BATCH_SIZE, 10));
+test("PROMPTS.md shows the batch prompt exactly as the code sends it", () => {
+  assert.ok(readFileSync("PROMPTS.md", "utf8").replace(/\r\n/g, "\n").includes(JUDGE_BATCH_PROMPT));
 });
 
 // --- Judge resume: saved grades and stopping on limits ---

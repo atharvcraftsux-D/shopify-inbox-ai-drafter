@@ -214,9 +214,13 @@ Clean, light, Shopify-like (brand green #008060). One page, three columns:
   question, and every failed criterion with its reason. Save each grade to
   JUDGE.json as it arrives, keyed by question with a hash of the draft and the
   judge model, and reuse it on later runs while both are unchanged (--fresh
-  grades everything again). On a rate limit, wait a minute and retry once; if
-  still limited, or on a rejected key or no credits, stop instead of sending
-  more requests, and say to run the same command again later to continue.
+  grades everything again; --ungraded grades only questions with no saved
+  grade). Grade 10 drafts per OpenRouter request: the reply is a JSON array
+  with one verdict per question_id, and any item missing from it is graded
+  again on the next run. Wait 10 seconds between batches. On a 429, wait 60
+  seconds and retry that batch, up to 3 times; if still limited, or on a
+  rejected key or no credits, stop instead of sending more requests, and say to
+  run the same command again later to continue. Never switch to a paid model.
   Keep hand-written notes below a marker line in JUDGE.md between runs. Tell me
   before running it with a paid judge model.
 - Share the OpenRouter client code between the drafter and the judge, with a
@@ -366,7 +370,7 @@ A rejected draft is replaced by the rule-based draft, with a note telling the me
 
 The AI judge is a second model that grades each draft before you trust the drafter with real merchants. It uses its **own key**, `OPENROUTER_JUDGE_API_KEY` in `.env.local`, separate from the drafter's `OPENROUTER_API_KEY`. Grading spend then shows up on its own in OpenRouter and can be capped with its own limit. The default model is `nvidia/nemotron-3.5-super-vl:free`, a free model, so grading costs nothing. If the free model is unavailable or rate-limited, the judge stops with a clear note; it never switches to a paid model. Set `OPENROUTER_JUDGE_MODEL` to change it.
 
-Run it with `npm run judge` (8 representative questions), `npm run judge -- Q-024 Q-118` or `npm run judge -- --all`. It writes `JUDGE.md` and saves each grade to `JUDGE.json`, so a run stopped by the free model's daily limit carries on from where it stopped when you run the same command again. Each question is one judge request (free on the default model), plus one drafting request if the drafter's AI key is set.
+Run it with `npm run judge` (8 representative questions), `npm run judge -- Q-024 Q-118`, `npm run judge -- --all`, or `npm run judge -- --ungraded` (only questions with no saved grade). It grades **10 drafts per request**, so all 120 take 12 requests, and waits 10 seconds between batches. On a 429 it waits 60 seconds and retries the batch, up to 3 times. It writes `JUDGE.md` and saves each batch's grades to `JUDGE.json`, so a run that stops on the free model's limit carries on from where it stopped when you run the same command again.
 
 The live copy is `JUDGE_PROMPT` in [`src/lib/judge.ts`](src/lib/judge.ts). A test fails if this copy and the code ever differ.
 
@@ -384,6 +388,14 @@ Grade each criterion pass or fail, with a one-sentence reason that quotes the dr
 - ready_to_send: clear, warm and concise, with no contradictions or awkward repetition. A merchant could send it as is.
 
 verdict is "pass" only if every criterion passes. summary is one sentence on what the merchant would need to fix, or "Ready to send." if nothing.
+```
+
+With 10 drafts in one request, this is added after it (`JUDGE_BATCH_PROMPT` in the same file, also checked by a test). Each item in the message is marked with its question_id, so one item's page can't be mistaken for another's:
+
+```text
+You will get up to 10 items in one message. Each item has a question_id and its OWN product page, shopper message and draft reply. Grade every item on its own, against its own product page only; never let one item's page or answer affect another's.
+
+Return a JSON array with exactly one object per item, in the same order, each with the item's question_id, its criteria, verdict and summary.
 ```
 
 **What it receives**: the product page, the shopper's message and the draft reply. **Not** the CSV answer key: 70 of its 120 notes contradict the product pages (see EVAL.md), so a judge that trusted it would reward made-up answers. The page is the judge's only source of truth, the same rule the drafter follows.
