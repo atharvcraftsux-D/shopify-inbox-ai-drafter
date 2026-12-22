@@ -76,8 +76,14 @@ export function checkAssurances(answer: string, p: Product): string | null {
   if (NUT_LIKE_INCI.test(p.ingredient_list) && NO_NUT_OILS.test(answer)) {
     return "says there are no nut oils, but the list has coconut, shea, argan or apricot";
   }
+  // Where an ingredient comes from is outside knowledge unless the page says it
+  // (found by the AI judge on Q-051: "can be made from coconut").
+  const source = SOURCE_CLAIM.exec(answer);
+  if (source && !SOURCE_CLAIM.test(page)) return `says where an ingredient comes from ("${source[0]}"), which the page doesn't`;
   return null;
 }
+
+const SOURCE_CLAIM = /\b(can be|is|are|usually|often|typically) (made|derived|sourced) from\b/i;
 
 const NUT_LIKE_INCI = /Cocos Nucifera|Butyrospermum|Argania|Prunus Armeniaca/i;
 const NO_NUT_OILS = /\b(no|any|without)\b[^.]{0,30}\bnut (oils?|extracts?|ingredients?)\b/i;

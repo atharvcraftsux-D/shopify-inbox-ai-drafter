@@ -354,6 +354,7 @@ The prompt alone is not trusted. In [`src/lib/drafter/verify.ts`](src/lib/drafte
 - any number in the answer (price, size, SPF) isn't on the page;
 - the answer claims "nut-free", "safe", "vegan", "in stock", "free shipping", "refund" and similar, unless the page says so or the sentence negates it;
 - the answer says there are "no nut oils" while the list has coconut, shea, argan or apricot kernel;
+- the answer says where an ingredient comes from ("can be made from coconut") when the page doesn't (the AI judge caught this on Q-051);
 - the answer states facts with no evidence;
 - the question asks something no product page covers (shipping, stock, refunds, pregnancy and so on) and the model listed no gaps.
 

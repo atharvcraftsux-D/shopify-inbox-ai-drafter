@@ -148,6 +148,7 @@ export function draftWithRules(q: Question, p: Product): RuleAnalysis {
   const concepts = askedConcepts(t);
   const nutAsked = /\bnuts?\b|nut[- ]free|tree ?nuts?|peanuts?/.test(t) || (allergy && concepts.some((c) => c.kind === "tree_nut" || c.kind === "peanut"));
   const mentioned = new Set<string>();
+  let stmtQuoted = false;
 
   for (const c of concepts) {
     if (c.kind === "free_from" || c.kind === "fragrance_component") continue;
@@ -156,6 +157,11 @@ export function draftWithRules(q: Question, p: Product): RuleAnalysis {
     if (found.length) {
       found.forEach((f) => mentioned.add(f));
       b.say(`Yes, the ${title} contains ${c.label}: the ingredient list includes ${listJoin(found)}.`, ...found.map((f) => ev("ingredient_list", f)));
+      // A shopper who reacts to something needs the page's allergen note too (e.g. lanolin "from sheep's wool").
+      if (allergy && !stmtQuoted && found.some((f) => stmt.toLowerCase().includes(f.toLowerCase().split(" (")[0]))) {
+        b.say(`The page's allergen note says: "${stmt}"`, ev("allergen_statement", stmt));
+        stmtQuoted = true;
+      }
       if (/where (is it )?in the list|near the top|down the bottom|how much is in/.test(t)) {
         const i = entries.indexOf(found[0]);
         b.say(`It's ingredient ${i + 1} of ${entries.length} on the list.`, ev("ingredient_list", p.ingredient_list));
@@ -165,8 +171,9 @@ export function draftWithRules(q: Question, p: Product): RuleAnalysis {
     const sources = c.possibleSources ? findEntries(c.possibleSources) : [];
     if (sources.length && allergy) {
       b.say(
-        `${cap(c.label)} itself isn't in the ${title}'s ingredient list, but the list does include ${listJoin(sources)}, which can be made from ${c.label}.`,
-        ...sources.map((s) => ev("ingredient_list", s)),
+        // Where an ingredient comes from isn't on the page, so ask the merchant instead of saying it "can be made from" X.
+        `${cap(c.label)} isn't named in the ${title}'s ingredient list.`,
+        ev("ingredient_list", p.ingredient_list),
       );
       b.gap(`whether the ${listJoin(sources)} in it comes from ${c.label}`);
       continue;
@@ -219,7 +226,7 @@ export function draftWithRules(q: Question, p: Product): RuleAnalysis {
     // Word-bounded: "coconut" must not count as a nut warning.
     const stmtNut = NUT_WORD.test(stmt);
     if (stmtNut) {
-      b.say(`The page also says: "${stmt}"`, ev("allergen_statement", stmt));
+      if (!stmtQuoted) b.say(`The page also says: "${stmt}"`, ev("allergen_statement", stmt));
       if (!nutEntries.length) b.say("So we can't describe it as nut-free.");
       if (/peanut/.test(t) && !/peanut/i.test(stmt)) b.gap("whether it's made near peanuts (the page only mentions tree nuts)");
     } else if (!nutEntries.length && !b.gaps.some((g) => g.includes("production lines"))) {

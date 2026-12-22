@@ -153,3 +153,11 @@ The first run (8 sample questions, 21 Dec 2026) passed 6 of 8. The judge caught 
 - **Q-119:** the shopper asked which preservatives it uses; the page doesn't say, and the draft didn't admit it. It is now named in the holding line.
 
 The second run graded those 8 plus the 5 other drafts the fix changed (Q-006, Q-026, Q-053, Q-087, Q-102), and all 13 passed.
+
+## Fixed after the 22 Dec run
+
+The three failures above are fixed in the drafter; their new drafts are graded on the next run.
+
+- **Q-022:** the "Quick check first" notice now says the page doesn't cover the product the shopper named ("which doesn't cover the calming gel"). This changes the notice in all 53 drafts that name another product.
+- **Q-029:** a shopper who reacts to an ingredient now gets the page's allergen note quoted: "Contains lanolin (from sheep's wool)."
+- **Q-051:** the draft no longer says Caprylic/Capric Triglyceride "can be made from coconut"; it says coconut isn't named and asks the merchant where that ingredient comes from. AI drafts that say where an ingredient comes from, when the page doesn't, are now rejected.

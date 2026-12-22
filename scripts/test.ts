@@ -112,6 +112,27 @@ test("never says 'no nut oils' when coconut, shea, argan or apricot is listed (A
 test("preservatives not named on the page become a gap (AI judge, Q-119)", () => {
   assert.ok(byId("Q-119").gaps.some((g) => g.includes("preservatives")));
 });
+test("a different product: the notice says this page doesn't cover it (AI judge, Q-022)", () => {
+  assert.match(byId("Q-022").reply, /page, which doesn't cover the calming gel\./);
+  for (const q of getQuestions()) {
+    const d = byId(q.question_id);
+    if (d.mentionedProduct) assert.match(d.reply, new RegExp(`which doesn't cover ${d.mentionedProduct}\\.`), q.question_id);
+  }
+});
+test("a shopper who reacts gets the page's allergen note quoted (AI judge, Q-029)", () => {
+  assert.match(byId("Q-029").reply, /allergen note says: "Contains lanolin \(from sheep's wool\)\."/);
+});
+test("never says an ingredient 'can be made from' something the page doesn't state (AI judge, Q-051)", () => {
+  for (const q of getQuestions()) assert.doesNotMatch(byId(q.question_id).reply, /can be made from|is made from|derived from/i, q.question_id);
+  const d = byId("Q-051");
+  assert.match(d.reply, /Coconut isn't named in/);
+  assert.ok(d.gaps.some((g) => g.includes("Caprylic/Capric Triglyceride") && g.includes("coconut")));
+});
+test("AI check rejects 'can be made from coconut' when the page doesn't say it (Q-051)", () => {
+  const balm = getProduct(getQuestions().find((q) => q.question_id === "Q-051")!.product_id)!;
+  assert.ok(checkAssurances("Caprylic/Capric Triglyceride can be made from coconut.", balm));
+  assert.equal(checkAssurances("Coconut isn't named in the ingredient list.", balm), null);
+});
 test("AI check rejects 'no nut oils' when the list has coconut", () => {
   const coconut = getProduct(getQuestions().find((q) => q.question_id === "Q-024")!.product_id)!;
   assert.ok(checkAssurances("The balm doesn't include any nut oils or nut extracts.", coconut));

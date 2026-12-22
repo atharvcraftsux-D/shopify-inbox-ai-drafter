@@ -47,7 +47,9 @@ export function holdingLine(gaps: string[], answeredSomething: boolean): string 
 }
 
 export function mismatchNotice(mentioned: string, productTitle: string): string {
-  return `Quick check first: you mentioned "${mentioned}", but this chat came from our ${productTitle} page, so the details below are for the ${productTitle}. If you meant a different product, just tell me which one and I'll check its page.`;
+  // Says outright that this page can't answer for the other product (the AI judge failed Q-022 without it).
+  const named = mentioned === "a different product" ? "" : `, which doesn't cover ${mentioned}`;
+  return `Quick check first: you mentioned "${mentioned}", but this chat came from our ${productTitle} page${named}. The details below are for the ${productTitle}. If you meant a different product, just tell me which one and I'll check its page.`;
 }
 
 export function composeReply(opts: {
