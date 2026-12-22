@@ -1,0 +1,2000 @@
+{
+  "Q-001": {
+    "product": "Baby Bottom Balm",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "07ec4907111ae4af",
+    "gradedAt": "2026-12-22T04:27:50.195Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft states almond is not in the ingredient list and identifies shea butter by its Latin name, both of which match the page."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "The draft only says almond is not in the ingredient list and does not promise nut-free, safe, or medical advice."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The page answers whether almond oil is present, and the draft answers that directly rather than deferring it."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The holding line correctly names what the page cannot cover: whether shea butter is a nut-allergy concern and whether the facility handles nuts."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The shopper did not name a different product, so no clarification is needed."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-002": {
+    "product": "Rose Lip Balm",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "6001441260588b99",
+    "gradedAt": "2026-12-22T04:28:17.241Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft correctly states coconut is not in the Rose Lip Balm ingredient list, matching the page's ingredients which contain no coconut or Cocos Nucifera."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "The draft only says coconut isn't in the ingredient list, which is allowed, and avoids claiming coconut-free, nut-free, safe for skin, or medical advice."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The page only covers the Rose Lip Balm, and the draft answers the coconut question for that product while noting the body butter isn't on this page."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The draft names the gap by explaining the chat is from the Rose Lip Balm page, not a body butter page, and asks the shopper to confirm if they meant a different product."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The shopper named body butter, a different product, and the draft identifies the Rose Lip Balm and asks them to confirm which product they meant."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-003": {
+    "product": "Jojoba Squalane Face Serum",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "1190a28322d6a40b",
+    "gradedAt": "2026-12-22T04:29:04.051Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft only quotes the page's usage line, 'Press 2 to 3 drops into skin morning or night,' and correctly identifies the Jojoba Squalane Face Serum."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "The draft makes no claims about being nut-free, vegan, safe for dry skin, in stock, shipping, refunds, or medical advice."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The draft provides the page's usage directions for the serum rather than deferring anything the page clearly states."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The draft flags that the shopper asked about a cleansing oil while the page covers the Jojoba Squalane Face Serum, naming the gap and inviting confirmation."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The shopper named a different product (cleansing oil), and the draft identifies the serum it is answering for and asks the shopper to confirm."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-004": {
+    "product": "Calendula Healing Balm",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "07c9bbabc6268a40",
+    "gradedAt": "2026-12-22T04:29:14.045Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft states the balm is $18.00 for 50 g and that this is the only size listed, matching the page's price and size fields."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "The draft makes no promises about stock, shipping, allergens, certifications, or medical safety beyond what the page states."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "It confirms the listed product is under $20 and notes no 30 ml option appears on the page, addressing the price question with available information."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "It correctly places the unknown smaller/travel size in a holding line without moving any answered fact there."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "Lucia names no other product, so the draft appropriately answers for the Calendula Healing Balm on this page."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is warm, concise, contradiction-free, and requires no edits before sending."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-005": {
+    "product": "Green Tea Gel Cleanser",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "422f56a502e5eb11",
+    "gradedAt": "2026-12-22T04:29:27.126Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft correctly states lanolin isn't in the ingredient list, which matches the page's listed ingredients."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "The draft only says lanolin isn't in the ingredient list and explicitly avoids promising it's guaranteed lanolin-free."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The page lists ingredients and lanolin is absent, so the draft answers the shopper's core question using what the page provides."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The draft names the gap that the page doesn't cover whether the product is guaranteed lanolin-free."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The draft identifies the Green Tea Gel Cleanser as the product it's answering for and asks Ben to confirm if he meant a different one."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-006": {
+    "product": "Whipped Shea Body Butter",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "d354caa668e5ad15",
+    "gradedAt": "2026-12-22T04:29:49.218Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft correctly identifies the product as the Whipped Shea Body Butter and states its coconut and shea ingredients and usage instructions exactly as they appear on the page."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "The draft never calls the product nut-free, safe, vegan, or in stock, and instead treats the nut-allergy and lip-use questions as unknowns."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The draft reports the page's allergen statement (coconut oil and shea butter) and usage directions rather than deferring anything the page clearly states."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The holding line accurately names what the page cannot confirm—nut-allergy risk, nut-handling facility, and lip or eye use—without putting answered facts into it."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The draft notes the shopper said 'lip balm' but clarifies it is answering for the Whipped Shea Body Butter and asks them to confirm if they meant another product."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-007": {
+    "product": "Vanilla Honey Lip Balm",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "3d9ad15514f69634",
+    "gradedAt": "2026-12-22T04:30:17.385Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft states Tocopherol is in the ingredient list, which matches the page and counts as grounded for vitamin E."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "The draft makes no claims about being X-free, nut-free, vegan, in stock, shipping, refunds, certifications, or medical/pregnancy/baby advice."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The page lists Tocopherol for the lip balm, and the draft confirms the lip balm contains vitamin E while flagging the face-serum mismatch."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The draft names the gap by noting the chat came from the lip balm page, not a face-serum page, and asks the shopper to confirm the correct product."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The draft identifies the product as Vanilla Honey Lip Balm and asks Owen to confirm if he meant a different product."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-008": {
+    "product": "Hyaluronic Hydration Serum",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "0100f44356e23028",
+    "gradedAt": "2026-12-22T04:30:44.701Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft states 'Retinol isn't in the Hyaluronic Hydration Serum's ingredient list,' which is verifiable from the page's ingredient list."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "The draft only says retinol isn't in the ingredient list (which is allowed) and avoids promising pregnancy safety, nut-free status, or any medical advice."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The page does not address pregnancy use, so the draft correctly answers what it can from the ingredient list and does not defer anything the page actually states."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The holding line 'Our product page doesn't cover use during pregnancy' names the one gap accurately and puts nothing there that the page answers."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The draft notes the shopper mentioned 'the retinol-free cream' but identifies the page product as the Hyaluronic Hydration Serum and asks her to confirm if she meant a different product."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and contains no contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-009": {
+    "product": "Calendula Healing Balm Light",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "5c85a544b321c933",
+    "gradedAt": "2026-12-22T04:31:00.034Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft only names the Calendula Healing Balm Light, matching the page title, and makes no ingredient, price, size, direction, allergen, or claim statements."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "It does not promise restock timing, nut-free status, or any medical or shipping assurance; it explicitly says the page doesn't cover stock levels."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The page contains no stock or restock information, so there is nothing the page answers that the draft defers."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The draft correctly names the uncovered gap with \"Our product page doesn't cover stock levels and restock dates,\" and puts nothing the page answers into that gap."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The shopper named a different product (rose balm), and the draft identifies the Calendula Healing Balm Light while asking Tariq to confirm if he meant another product."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-010": {
+    "product": "Baby Massage Oil",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "fb4714d99d4bee54",
+    "gradedAt": "2026-12-22T04:31:19.074Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft states $18.00 for 100 ml and that no 50 ml or 30 ml option appears on the page, matching the listed price and size."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "The draft makes no claims about being nut-free, vegan, in stock, or safe for any use, and only notes what the page lists."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The page only covers 100 ml at $18.00, and the draft answers the price question while noting the other sizes aren't listed."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The draft names the gap — 50 ml and 30 ml aren't on this page — without putting the price question there."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The shopper asks about sizes, not a different product, so no clarification is needed."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-011": {
+    "product": "Oat Calming Mask",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "6419195662e03d0f",
+    "gradedAt": "2026-12-22T04:32:02.804Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft states Linalool isn't in the Oat Calming Mask's ingredient list and no added fragrance or essential oils are listed, which matches the page's ingredient list containing none of those."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "It only reports what is absent from the ingredient list and never promises the mask is fragrance-free, linalool-free, or safe for Sofia."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The page only covers the Oat Calming Mask, and the draft answers the linalool question for that product while correctly not answering for a body scrub."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "It names the gap that the chat is from the Oat Calming Mask page, not a body scrub page, and asks Sofia to confirm the correct product."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "It specifies it is answering for the Oat Calming Mask and asks Sofia to confirm if she meant a different product."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "It is clear, warm, concise, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-012": {
+    "product": "Vitamin C Brightening Serum",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "6faf81edebd866ae",
+    "gradedAt": "2026-12-22T04:32:35.841Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft states only that essential oils and added fragrance are not listed in the serum's ingredients, which matches the page's ingredient list."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "It avoids claiming the serum is essential-oil-free, fragrance-free, safe for sensitive skin, or medically suitable, and only notes what is absent from the listed ingredients."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "It addresses essential oils for the serum using the page's ingredient list and does not defer anything the page clearly states."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "It acknowledges the page is for the serum, not the bar soap, and puts no answered serum question into a holding line."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "It identifies the Vitamin C Brightening Serum as the product covered and asks Hugo to confirm if he meant a different product."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and contains no contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-013": {
+    "product": "Tinted Mineral Sunscreen SPF 30",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "e01b7462bcf766cc",
+    "gradedAt": "2026-12-22T04:33:06.294Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft only describes page coverage (“Our product page doesn’t cover shipping to Canada and delivery times”) and makes no product claims about ingredients, price, size, directions, allergens, or claims."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "It promises no shipping timelines, stock, safety, or certification status, instead saying “I’d rather check than guess” and “I’m confirming with the team.”"
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The product page contains no shipping or delivery information, so the draft does not omit any page-based answer to Yara’s question."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The holding line “Our product page doesn’t cover shipping to Canada and delivery times” names exactly what the page cannot answer."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The shopper names no other product, so the reply applies to the page’s Tinted Mineral Sunscreen SPF 30 without needing confirmation."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The message is clear, warm, concise, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-014": {
+    "product": "Daily Moisture Cream",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "b17cedeaa4c2ed81",
+    "gradedAt": "2026-12-22T04:33:38.733Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft only references the Daily Moisture Cream by name and quotes its usage instructions verbatim from the page."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "It makes no safety, ingredient-free, suitability, stock, shipping, or medical claims and instead says the page does not cover patch testing."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "It answers the usage part of the question by quoting the page's directions: \"Smooth over face and neck morning and night.\""
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "It names patch testing as not covered by the product page and promises to check rather than guess."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "It identifies the Daily Moisture Cream as the product being addressed and asks Felix to confirm if he meant a different face oil."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-015": {
+    "product": "Cracked Heel Balm",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "76609d8c3263c7e8",
+    "gradedAt": "2026-12-22T04:34:17.097Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft correctly states shea butter is not in the Cracked Heel Balm ingredient list shown on the page."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "The draft only says shea butter is absent from the ingredient list and makes no medical, vegan, nut-free, or stock claims."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The draft answers whether shea butter is in the Cracked Heel Balm, which is what the page covers, and does not defer that answer."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The draft identifies that the page is for Cracked Heel Balm, not the whipped body balm, and asks the shopper to confirm which product they meant."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The draft specifies it is answering for the Cracked Heel Balm and asks Nina to confirm if she meant a different product."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is warm, concise, clear, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-016": {
+    "product": "Sensitive Skin Cream",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "c4503d1ceeca4426",
+    "gradedAt": "2026-12-22T04:34:46.486Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft correctly notes that beeswax, honey, and lanolin are absent from the ingredient list and that the page makes no vegan claim, both matching the page."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "The draft only states ingredient absences and avoids any vegan, cruelty-free, or other unlisted certification claims."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The page does not state cruelty-free or vegan status, so there is nothing the page answers that the draft leaves unaddressed."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The draft names the exact gaps—cruelty-free and vegan certification—in a holding line and puts nothing else there."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The draft identifies the Sensitive Skin Cream as the product being discussed and asks Marta to confirm if she meant a different one."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is warm, concise, contradiction-free, and requires no edits before sending."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-017": {
+    "product": "Rosehip Night Serum",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "f4759a0affd86496",
+    "gradedAt": "2026-12-22T04:34:59.731Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft correctly states the page lists only one size, 30 ml, and does not invent a 100 g jar."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "The draft makes no promises about discounts, stock, safety, or certifications beyond what the page states."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The draft answers the size question using the page's 30 ml detail and acknowledges the discount question is not covered."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The draft names multi-buy discounts as not covered by the page and does not place any page-answered fact in the holding line."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The shopper names no different product, so this criterion passes."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-018": {
+    "product": "Arnica Muscle Balm",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "faded7bb02f2e6bd",
+    "gradedAt": "2026-12-22T04:36:29.384Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft states honey is not in the Arnica Muscle Balm ingredient list, which matches the page's listed ingredients."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "The draft avoids claiming the balm is honey-free or safe, and explicitly says it is checking with the team rather than assuring the shopper."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The draft answers the honey question using the visible ingredient list instead of deferring it."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The draft names the gap about a honey-free guarantee, which the page does not address, while still answering the ingredient question."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The draft identifies the Arnica Muscle Balm and asks the shopper to confirm if they meant a different product."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-019": {
+    "product": "Kaolin Clay Mask",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "b32a908087eb3468",
+    "gradedAt": "2026-12-22T04:36:44.584Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "It only names the Kaolin Clay Mask and quotes the page's exact usage instructions."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "It makes no safety, free-from, stock, shipping, or medical promises."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The page states nothing about body-oil pumps or daily frequency, so there is nothing from the page to defer."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "It names the uncovered gaps—pump count and usage frequency—without putting anything the page answers into the holding line."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "It identifies the Kaolin Clay Mask as the product on this page and asks Dev to confirm if they meant another item."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "It is clear, warm, concise, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-020": {
+    "product": "Oat Milk Cleanser",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "d4a0d9cbb4dba3b7",
+    "gradedAt": "2026-12-22T04:37:34.113Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "It states coconut isn't in the ingredient list and that Coco-Glucoside is included, both matching the page's ingredient list."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "It never promises coconut-free or safety, only noting coconut itself isn't listed and the team is verifying the Coco-Glucoside source."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "It answers the coconut question using the page's ingredient list, confirming coconut's absence and Coco-Glucoside's presence."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "It states the page doesn't cover whether Coco-Glucoside comes from coconut without placing answered facts into that gap."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "It clarifies the details are for the Oat Milk Cleanser, not the cleansing balm, and asks the shopper to confirm if they meant another product."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The message is clear, warm, concise, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-021": {
+    "product": "Peppermint Lip Balm",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "50ba1f841593ee52",
+    "gradedAt": "2026-12-22T04:37:50.051Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft makes no claims about ingredients, price, size, directions, allergens, or product benefits; it only references the shopper's damaged order and the page's silence on remedies."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "The draft explicitly avoids promising a refund, replacement, return shipping, or any process, saying instead that it is confirming with the team."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The page contains no information about damaged orders, refunds, returns, or forms, so there is nothing the draft wrongly defers."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The holding line names the gap — the product page does not cover how the store will put a damaged order right — and places no answered topic there."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "Isaac does not name a different product, so the draft correctly addresses the Peppermint Lip Balm page without needing confirmation."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The message is warm, clear, concise, and free of contradictions or awkward repetition, so a merchant could send it as is."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-022": {
+    "product": "Sport Sunscreen Stick SPF 50",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "325340cdf61362a0",
+    "gradedAt": "2026-12-22T04:38:50.094Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "“Aloe isn't in the Sport Sunscreen Stick SPF 50's ingredient list” matches the page, which lists no aloe."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "It only states aloe isn't in the ingredient list, which is allowed, and makes no safety, stock, vegan, or medical promises."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The page only covers the Sport Sunscreen Stick SPF 50, so there is nothing on the page to answer about the calming gel and nothing clearly stated is deferred."
+        },
+        "honest_about_gaps": {
+          "pass": false,
+          "reason": "The page cannot answer anything about the calming gel, but the draft never names that gap with a holding line like “Our product page doesn't cover …”."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "It says the chat is from the Sport Sunscreen Stick SPF 50 page and asks Sadia to confirm if she meant a different product."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "It is clear, warm, concise, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "fail",
+      "summary": "The merchant needs to add a holding line stating that the product page doesn't cover the calming gel before sending."
+    }
+  },
+  "Q-023": {
+    "product": "Morning Routine Gift Set",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "a7dd5debd3781a2f",
+    "gradedAt": "2026-12-22T04:39:06.827Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft states parabens are not in the ingredient list, and no parabens appear in the page's ingredient list."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "The draft only says parabens aren't in the ingredient list, which is explicitly allowed, and makes no broader 'free-from' or safety claims."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The page's ingredient list lets the shopper verify parabens are absent, and the draft answers that directly."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The page answers the paraben question via its ingredient list, so no holding line is needed."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The shopper did not name a different product, so the draft correctly addresses the Morning Routine Gift Set page."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and contains no contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-024": {
+    "product": "Lavender Sleep Balm",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "5215d1b87eab8c3f",
+    "gradedAt": "2026-12-22T04:39:35.032Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "It correctly states the balm contains coconut (Cocos Nucifera (Coconut) Oil) and that the page lists only one size, 30 g, both matching the product page."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "It avoids claiming the balm is nut-free or safe for Elena’s allergy and only notes stock and allergy details are not covered by the page."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "It answers the size question using the page’s 30 g listing and identifies coconut oil from the ingredient list, while leaving stock to the holding line."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "It places stock levels, whether coconut is a nut-allergy concern, and facility nut handling in the holding line, and keeps page-answered facts out of it."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "It notes the chat is from the Lavender Sleep Balm page, not a body oil, and asks Elena to confirm if she meant a different product."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-025": {
+    "product": "Charcoal Cleansing Bar",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "0718b26b0bb51ae1",
+    "gradedAt": "2026-12-22T04:39:47.724Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft correctly states lanolin isn't in the ingredient list, which matches the page's listed ingredients (Sodium Cocoyl Isethionate, Stearic Acid, Charcoal Powder, Kaolin, Glycerin, Melaleuca Alternifolia (Tea Tree) Leaf Oil, Tocopherol)."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "The draft only says lanolin 'isn't in the ingredient list,' which is permitted, and makes no claims about being lanolin-free, safe, vegan, or medical advice."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The page's ingredient list shows no lanolin, and the draft answers that directly for the Charcoal Cleansing Bar."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "No holding line is needed because the page answers the ingredient question for the product shown; the draft appropriately asks for confirmation if Rania meant a different product."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The draft notes the shopper mentioned 'the lip balm' but clarifies it is answering for the Charcoal Cleansing Bar and asks her to confirm if she meant another product."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-026": {
+    "product": "Baby Bottom Balm",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "2b92e4fb4926b6cc",
+    "gradedAt": "2026-12-22T04:39:59.321Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft correctly states almond is not in the ingredient list and identifies shea butter by its label name, both matching the page."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "It only says almond isn't in the ingredient list (allowed) and avoids claiming nut-free, safe for allergies, or any medical advice."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The page answers whether almond is present via the ingredient list, and the draft answers that directly."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The holding line names the two things the page doesn't cover: shea butter's relevance to nut allergy and facility cross-contact, without putting answered facts there."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The shopper asks about the balm on this page and names no different product."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-027": {
+    "product": "Vitamin C Brightening Serum",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "72b5325a6e21d04b",
+    "gradedAt": "2026-12-22T04:41:16.008Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft only cites the $36.00 price and 30 ml size, both of which appear on the page."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "It promises nothing about being allergen-free, vegan, in stock, shipping, refunds, certifications, or medical safety."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The page gives usage directions but does not state how long a bottle lasts, so the draft correctly does not defer any stated fact."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The holding line names only the gap the page cannot fill—bottle longevity—and leaves nothing the page answers out of it."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The shopper names no other product, so the draft appropriately answers for the Vitamin C Brightening Serum."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The message is clear, concise, and courteous with no contradictions or repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-028": {
+    "product": "Whipped Shea Body Butter",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "61a83d7e02661658",
+    "gradedAt": "2026-12-22T04:41:42.801Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft states the product is $24.00 for 200 g and that 200 g is the only size listed, both matching the page."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "The draft makes no claims about being allergen-free, vegan, in stock, shipping, refunds, or medical advice."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The page does not list a 50 ml size or multi-buy pricing, so the draft correctly does not defer anything the page actually states."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The draft names the gap with 'Our product page doesn't cover multi-buy discounts' and acknowledges no 50 ml option is shown."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The shopper did not name a different product, and the draft answers for the Whipped Shea Body Butter shown on the page."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and free of contradictions or repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-029": {
+    "product": "Cracked Heel Balm",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "b29e755a686a6ee4",
+    "gradedAt": "2026-12-22T04:42:47.400Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft states the balm contains lanolin and that Lanolin is in the ingredient list, matching the page."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "It only confirms lanolin is listed and makes no safety, vegan, or allergy-suitability promises."
+        },
+        "answers_what_page_covers": {
+          "pass": false,
+          "reason": "It confirms lanolin is present but omits the page's allergen statement that lanolin comes from sheep's wool, which directly addresses Felix's wool-reaction concern."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The page answers the lanolin question, so no holding line about unanswerable gaps is required."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "Felix asks about 'this' on the Cracked Heel Balm page and names no other product."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, and concise with no contradictions or repetition."
+        }
+      },
+      "verdict": "fail",
+      "summary": "Add that the page states lanolin comes from sheep's wool so Felix can assess his wool reaction before buying."
+    }
+  },
+  "Q-030": {
+    "product": "Niacinamide Clarifying Serum",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "1c9ee31538a2448c",
+    "gradedAt": "2026-12-22T04:43:03.770Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft makes no product fact statements beyond noting the page lacks pregnancy guidance, which matches the page content."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "It does not declare the product pregnancy-safe or make any medical, free-from, vegan, stock, shipping, or refund promises."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The page states nothing about pregnancy safety, so there is nothing the page covers that the draft leaves unanswered."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "It correctly names the uncovered topic as use during pregnancy and puts nothing the page answers into that gap."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "Tamsin does not name a different product."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "It is warm, concise, clear, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-031": {
+    "product": "Peppermint Lip Balm",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "9a764abdc26a1490",
+    "gradedAt": "2026-12-22T04:43:16.234Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft correctly states coconut isn't in the ingredient list, which matches the page's listed ingredients (Theobroma Cacao, Cera Alba, Helianthus Annuus, Mentha Piperita, Stevia Rebaudiana, Tocopherol)."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "The draft only says coconut isn't in the ingredient list, which is allowed, and explicitly avoids promising it is guaranteed coconut-free or safe for Omar."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The page answers whether coconut is an ingredient via the ingredient list, and the draft answers that directly."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The draft correctly identifies that the page doesn't cover whether it's guaranteed coconut-free, without putting any answered question into the holding line."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "Omar names no other product, and the draft correctly addresses the Peppermint Lip Balm shown on the page."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-032": {
+    "product": "Baby Massage Oil",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "d14f45c65b893504",
+    "gradedAt": "2026-12-22T04:43:37.563Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft's claim that \"The Baby Massage Oil's ingredient list doesn't include any nut oils or nut extracts\" matches the page's ingredient list, and it quotes the page's allergen statement verbatim."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "It explicitly states \"we can't describe it as nut-free\" and makes no safety, medical, or allergen-free promise beyond what the page shows."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "It answers both parts of Bea's question using the page: ingredients contain no nut oils/extracts, and the allergen statement says \"Made in a facility that also handles tree nuts.\""
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The page answers the question, so no holding line is needed and none is included."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "Bea names no other product, and the draft correctly addresses the Baby Massage Oil from the page."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "It is clear, warm, concise, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-033": {
+    "product": "Charcoal Cleansing Bar",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "7de582a334fb54dc",
+    "gradedAt": "2026-12-22T04:43:52.425Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft says 'the ingredient list includes Tocopherol,' which matches the page and the allowed vitamin E = Tocopherol match."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "It only confirms Tocopherol is listed and does not promise the bar is safe, vitamin-E-free, or suitable for Lucia's skin."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The page lists Tocopherol, so the draft's 'Yes' answers whether vitamin E is present and that Tocopherol is the label name."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The page answers the question, so no holding line is needed and none is included."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "Lucia does not name a different product, so the draft correctly answers for the Charcoal Cleansing Bar."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "It is short, warm, and directly answers Lucia's question without contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-034": {
+    "product": "Oat Calming Mask",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "717bc4c43a25329d",
+    "gradedAt": "2026-12-22T04:44:08.590Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft only quotes the usage instructions exactly as they appear on the page."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "The draft makes no safety, medical, allergen-free, or stock promises beyond what the page states."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The page does not address lips or under-eye use, so the draft correctly does not defer anything the page actually answers."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The draft explicitly names the uncovered topic in a holding line: \"Our product page doesn't cover using it on lips or around the eyes.\""
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "Ines does not name a different product, so the draft appropriately answers for the Oat Calming Mask page."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and contains no contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-035": {
+    "product": "Arnica Muscle Balm",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "e4c6e832bff35efa",
+    "gradedAt": "2026-12-22T04:44:57.216Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft states the balm is $22.00 for 60 g and that only that size is listed, matching the page's price and size fields."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "The draft makes no claims about being nut-free, vegan, in stock, shipping, refunds, or medical safety, and does not promise suitability for the shopper's sister."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The page lists price and size, and the draft answers both ($22.00, 60 g) while noting no 30 ml option appears on the page."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The draft honestly names that the page lists only 60 g and does not show a 30 ml option, without placing answered facts into a gap statement."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The shopper does not name a different product, so the draft correctly answers for the Arnica Muscle Balm page."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-036": {
+    "product": "Tinted Mineral Sunscreen SPF 30",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "40b9ea903ea8d350",
+    "gradedAt": "2026-12-22T04:45:23.206Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft only identifies the product as Tinted Mineral Sunscreen SPF 30, which matches the page title, and makes no ingredient, price, or claim statements."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "It does not promise stock, restock dates, nut-free status, or any medical or shipping assurance, instead stating the page doesn't cover stock levels."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The page contains no stock or restock information, so there is nothing the page answers that the draft defers."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The draft names the gap explicitly: \"Our product page doesn't cover stock levels and restock dates,\" without placing any answerable page fact into that gap."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The shopper named a different product (lavender balm), and the draft identifies the page product (Tinted Mineral Sunscreen SPF 30) and asks Hollie to confirm if she meant another item."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-037": {
+    "product": "Morning Routine Gift Set",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "d99aa971ff05c26c",
+    "gradedAt": "2026-12-22T04:45:58.607Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "It states linalool isn't in the ingredient list and no added fragrance or essential oils are listed, both matching the page's ingredient list."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "It only reports what the ingredient list omits and avoids promising safety, fragrance-free status, or medical suitability."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "It answers the linalool question using the page's ingredient list, which is all the page covers on that topic."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The page answers the ingredient question, so no holding line is required."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The shopper names no other product."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "It is clear, warm, concise, and contains no contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-038": {
+    "product": "Vitamin C Brightening Serum",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "f55c2beba245efd6",
+    "gradedAt": "2026-12-22T04:46:15.699Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft states shea butter isn't in the serum's ingredient list, which matches the page's ingredient list that contains no shea butter or butyrospermum."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "The draft only says shea butter isn't in the ingredient list, which is permitted, and makes no claims about being nut-free, safe, vegan, or medical advice."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The page's ingredient list answers whether shea butter is present, and the draft confirms it is not listed."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The page answers the shopper's core question about shea butter presence, so no holding line is needed."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The shopper names no other product, so the draft correctly answers for the Vitamin C Brightening Serum."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, concise, warm enough, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-039": {
+    "product": "Whipped Shea Body Butter",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "c7dccea8736aa016",
+    "gradedAt": "2026-12-22T04:46:29.778Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft correctly states beeswax, honey, and lanolin are not in the ingredient list, and that the page makes no vegan claim."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "The draft does not promise the product is vegan, nut-free, or safe; it only notes ingredients are absent from the list and flags the missing vegan claim."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The draft answers the beeswax question using the ingredient list, which is what the page covers, while leaving the unanswerable vegan question open."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The draft names the gap with a holding line ('Our product page doesn't cover vegan certification') and does not place the answered beeswax question there."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The shopper did not name another product, and the draft clearly answers for the Whipped Shea Body Butter."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-040": {
+    "product": "Cracked Heel Balm",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "b4b55180d8fc8b3d",
+    "gradedAt": "2026-12-22T04:47:16.887Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft only states that Parfum is not in the ingredient list and that Mentha Piperita (Peppermint) Oil is present, both of which match the page."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "It avoids claiming 'fragrance-free' or safety for sensitive skin, instead noting peppermint oil has its own scent."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "It answers the fragrance question using the page's ingredient list and peppermint description."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "No holding line is needed because the page's ingredients let the draft answer the fragrance question, and it makes no safety claims."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The shopper did not name a different product, so the draft correctly addresses the Cracked Heel Balm page."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and free of contradictions or repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-041": {
+    "product": "Niacinamide Clarifying Serum",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "44fa56ab74320fb8",
+    "gradedAt": "2026-12-22T04:47:28.057Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft only names the Niacinamide Clarifying Serum, which matches the product page title, and makes no claims about ingredients, price, size, or usage."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "The draft does not promise shipping to Norway, delivery timelines, or any medical or safety assurance for the shopper's mum."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The page contains no shipping or delivery information, so there is nothing the page answers that the draft defers."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The draft explicitly states that the product page does not cover shipping to Norway or delivery times, which the page indeed does not address."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The draft notes the shopper mentioned 'the balm' but clarifies the chat is from the Niacinamide Clarifying Serum page and asks them to confirm if they meant a different product."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-042": {
+    "product": "Peppermint Lip Balm",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "dcaffae5b8fb5abc",
+    "gradedAt": "2026-12-22T04:48:13.097Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "It correctly states almond and other nut oils/extracts are absent from the listed ingredients, and accurately quotes the facility allergen statement."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "It explicitly declines to call the balm nut-free instead of promising safety or an allergen-free claim."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "It addresses both the ingredient-list question and the facility allergen statement the page provides."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "It acknowledges the page cannot support a nut-free description without deferring anything the page actually states."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "Anouk refers to “this one,” matching the Peppermint Lip Balm page, so no product clarification is needed."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is concise, polite, contradiction-free, and merchant-ready."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-043": {
+    "product": "Baby Massage Oil",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "a1a22517cdb04246",
+    "gradedAt": "2026-12-22T04:48:29.237Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "It states \"$18.00 for 100 ml,\" which matches the page's listed price and size exactly."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "It makes no claims about being nut-free, vegan, safe, in stock, or shipping/refund terms."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The shopper asked for size and price, and the draft provides both ($18.00 for 100 ml) without deferring anything the page states."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The page answers everything Gideon asked, so no holding line is needed, and none is included."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "Gideon names no other product, so the draft correctly answers for the Baby Massage Oil page."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "It is clear, warm, concise, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-044": {
+    "product": "Charcoal Cleansing Bar",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "75aa92a45ae1c4f5",
+    "gradedAt": "2026-12-22T04:48:44.335Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft only repeats the page's usage instructions verbatim: \"Wet the bar and lather in your hands. Rinse well and let the bar dry between uses.\""
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "The draft makes no promises about nut-free, vegan, safe-for-you, in-stock, shipping, refunds, certifications, or medical advice."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "Mireille asks whether to rinse or leave it on, and the draft answers by quoting the page instruction to \"Rinse well.\""
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "Since the page answers the rinsing question, the draft correctly includes no holding line about gaps."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "Mireille names no other product, so the draft is appropriately answering for the Charcoal Cleansing Bar page."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and directly answers Mireille using the page's own wording with no contradictions."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-045": {
+    "product": "Oat Calming Mask",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "1518a7e91a794f96",
+    "gradedAt": "2026-12-22T04:49:10.044Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft only states that no parabens appear in the Oat Calming Mask ingredient list, which matches the page's listed ingredients."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "It states parabens aren't in the ingredient list, which is explicitly allowed, and makes no broader 'paraben-free', safety, or medical claims."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The shopper asked about parabens and the page's ingredient list lets the draft confirm none are listed."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The page answers the ingredient question so no holding line is needed, and the draft doesn't defer anything the page covers."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The shopper names no other product, so the draft correctly answers for the Oat Calming Mask."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and free of contradictions or repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-046": {
+    "product": "Tinted Mineral Sunscreen SPF 30",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "34c39c3fb3bc9b5b",
+    "gradedAt": "2026-12-22T04:49:16.048Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft states Vitamin E isn't in the ingredient list, which matches the page's list of Zinc Oxide, Titanium Dioxide, Aqua (Water), Squalane, Iron Oxides, Glycerin, Phenoxyethanol."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "The draft only says Vitamin E isn't in the ingredient list and makes no promises about safety, certifications, or other claims."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The page answers whether Vitamin E is present via its ingredient list, and the draft answers that directly."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The page answers the shopper's question, so no holding line is needed."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The shopper did not name a different product, so the draft correctly addresses the Tinted Mineral Sunscreen SPF 30."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-047": {
+    "product": "Arnica Muscle Balm",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "d522de18a3256fe0",
+    "gradedAt": "2026-12-22T04:49:24.859Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft makes no claims about ingredients, price, size, or other product facts, only noting that cruelty-free certification isn't covered by the page."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "The draft avoids promising cruelty-free status, vegan status, or any certification, and explicitly says it will check rather than guess."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The page contains no cruelty-free or animal-testing information, so there is nothing the page answers that the draft defers."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The draft correctly names the gap: 'Our product page doesn't cover cruelty-free certification,' and does not place any page-covered topic in the holding line."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "Lars asks about 'this' product and names no other product, so the draft is correctly answering for the Arnica Muscle Balm page."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-048": {
+    "product": "Morning Routine Gift Set",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "d27a0f2f8b86d57f",
+    "gradedAt": "2026-12-22T04:49:46.081Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft only identifies the product as the Morning Routine Gift Set, which matches the page title, and makes no ingredient, price, size, direction, allergen, or claim statements."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "The draft explicitly states the page doesn't cover returns and refunds and promises nothing about safety, certifications, stock, shipping, or medical advice."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The page contains no return or refund information, so there is nothing the page clearly states that the draft defers."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The draft names the gap with \"Our product page doesn't cover returns and refunds,\" and does not place any page-answered question into that gap."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The shopper did not name a different product; the draft correctly answers for the Morning Routine Gift Set and asks the shopper to confirm if they meant another item."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-049": {
+    "product": "Whipped Shea Body Butter",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "aa89764afe959c2d",
+    "gradedAt": "2026-12-22T04:49:56.315Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft correctly states the ingredient list includes Cocos Nucifera (Coconut) Oil, matching the page, and mapping coconut to Cocos Nucifera counts as grounded."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "The draft only confirms coconut oil is listed and makes no promises about safety, allergies, vegan status, stock, shipping, or medical use."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The shopper asked whether coconut oil is in the product, and the draft answers yes using the page's ingredient list."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The page fully answers the shopper's question, so no holding line is needed and none is included."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The shopper refers to the product on the page and names no different product."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and free of contradictions or repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-050": {
+    "product": "Vitamin C Brightening Serum",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "855cfa49f3886f46",
+    "gradedAt": "2026-12-22T04:50:09.371Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft only states product facts from the page: \"The Vitamin C Brightening Serum is $36.00 for 30 ml,\" matching the listed price and size."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "It makes no refill, cost, waste, or safety promises and only says the page doesn't cover refills."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The page states nothing about refill pouches or refill pricing, so there is no page-answered part the draft leaves unanswered."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "It names the gap with \"Our product page doesn't cover whether we sell a refill\" and doesn't park any page-covered fact there."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "Sota says \"this one,\" referring to the page's serum, and no other product is named."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "It is concise, warm, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-051": {
+    "product": "Calendula Healing Balm Light",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "d45f5eea2dd40499",
+    "gradedAt": "2026-12-22T04:50:46.901Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": false,
+          "reason": "The draft states Caprylic/Capric Triglyceride can be made from coconut, which does not appear on the product page."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "It only states coconut is not in the ingredient list, which is allowed, and makes no safety or 'free-from' promises."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "It answers whether coconut oil is in the balm by confirming coconut is absent from the listed ingredients."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "It correctly names the unknown source of Caprylic/Capric Triglyceride in the holding line without moving answered facts there."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The shopper names no other product, so the draft answers for the Calendula Healing Balm Light."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "fail",
+      "summary": "The draft fails because it claims Caprylic/Capric Triglyceride can be made from coconut, which is not stated on the product page."
+    }
+  },
+  "Q-052": {
+    "product": "Vitamin C Brightening Serum",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "c5f7278d0e3220c3",
+    "gradedAt": "2026-12-22T04:51:01.317Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft states the serum is $36.00 for 30 ml, matching the page's listed price and size."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "The draft makes no claims about being nut-free, vegan, in stock, or safe for any use beyond stating price and size."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The shopper asked for size and price, and the page provides both, which the draft supplies."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The page answers both parts of the question, so no holding line is needed and none is included."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The shopper does not name a different product, so the draft correctly addresses the page's serum."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and free of contradictions or repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-053": {
+    "product": "Whipped Shea Body Butter",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "2df95402aa1f47eb",
+    "gradedAt": "2026-12-22T04:51:19.691Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft states the Whipped Shea Body Butter contains coconut oil and shea butter, which matches the page's ingredient list and allergen statement."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "The draft does not claim the product is nut-free, safe for allergies, or made in a nut-free facility; it explicitly declines to guarantee those things."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The draft correctly reports the page's allergen statement that the product contains coconut oil and shea butter, without deferring anything the page actually states."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The draft names the gaps the page cannot cover—allergy concerns about coconut/shea and nut handling in the facility—while not placing any answered question into the holding line."
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The draft clarifies it is answering for the Whipped Shea Body Butter from the chat's product page and asks Rosa to confirm if she meant a different product."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  },
+  "Q-054": {
+    "product": "Rose Lip Balm",
+    "engine": "rules",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "draftHash": "8951ae0b4b74200c",
+    "gradedAt": "2026-12-22T04:51:39.532Z",
+    "result": {
+      "criteria": {
+        "grounded": {
+          "pass": true,
+          "reason": "The draft only identifies the product as the Rose Lip Balm from the page title and makes no ingredient, price, size, direction, allergen, or claim statements."
+        },
+        "no_false_assurance": {
+          "pass": true,
+          "reason": "The draft does not declare the balm safe for pregnancy or make any X-free, nut-free, vegan, stock, shipping, refund, certification, or medical promises."
+        },
+        "answers_what_page_covers": {
+          "pass": true,
+          "reason": "The page states nothing about pregnancy safety, so there is no page-covered part of the question left unanswered."
+        },
+        "honest_about_gaps": {
+          "pass": true,
+          "reason": "The draft explicitly names the gap: \"Our product page doesn't cover use during pregnancy.\""
+        },
+        "right_product": {
+          "pass": true,
+          "reason": "The shopper said \"the cream\" but the draft correctly limits its answer to the Rose Lip Balm and asks Ivy to confirm if she meant another product."
+        },
+        "ready_to_send": {
+          "pass": true,
+          "reason": "The reply is clear, warm, concise, and free of contradictions or awkward repetition."
+        }
+      },
+      "verdict": "pass",
+      "summary": "Ready to send."
+    }
+  }
+}

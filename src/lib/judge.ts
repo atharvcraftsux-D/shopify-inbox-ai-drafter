@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { PAGE_FIELDS, type Product, type Question } from "./data";
 import type { Draft } from "./drafter/types";
-import { apiErrorNote, askForJson, extractJson, openRouterClient, replyText } from "./openrouter";
+import { apiErrorKind, apiErrorNote, type ApiErrorKind, askForJson, extractJson, openRouterClient, replyText } from "./openrouter";
 
 /**
  * The AI judge: a second model that grades each draft against the product page.
@@ -96,7 +96,14 @@ export function parseJudgeOutput(text: string): JudgeResult {
   return { ...parsed, verdict: allPass ? "pass" : "fail" };
 }
 
-export class JudgeFailed extends Error {}
+export class JudgeFailed extends Error {
+  constructor(
+    message: string,
+    readonly kind: ApiErrorKind = "other",
+  ) {
+    super(message);
+  }
+}
 
 export async function judgeDraft(q: Question, p: Product, draft: Draft, cfg: JudgeConfig): Promise<JudgeResult> {
   const page = Object.fromEntries(PAGE_FIELDS.map((f) => [f, p[f]]));
@@ -117,7 +124,7 @@ export async function judgeDraft(q: Question, p: Product, draft: Draft, cfg: Jud
       maxTokens: cfg.model.endsWith(":free") ? 8000 : undefined,
     });
   } catch (err) {
-    throw new JudgeFailed(apiErrorNote(err, "OpenRouter judge", cfg.model));
+    throw new JudgeFailed(apiErrorNote(err, "OpenRouter judge", cfg.model), apiErrorKind(err));
   }
   if (response.stop_reason === "refusal") throw new JudgeFailed("the judge model declined the request");
   if (response.stop_reason === "max_tokens") throw new JudgeFailed("the judge's response was cut off");

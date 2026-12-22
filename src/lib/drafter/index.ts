@@ -18,7 +18,10 @@ export function engineMode(): EngineMode {
 
 export function engineLabel(): string {
   const provider = aiProvider();
-  return provider ? `${providerLabel(provider)} + page-quote checks` : "Offline rules (no API key set)";
+  if (provider) return `${providerLabel(provider)} + page-quote checks`;
+  return process.env.DRAFTER_ENGINE === "rules"
+    ? "Offline rules (DRAFTER_ENGINE=rules)"
+    : "Offline rules (no API key set)";
 }
 
 const claudeCache = new Map<string, Draft>();

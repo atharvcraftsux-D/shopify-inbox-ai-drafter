@@ -78,6 +78,16 @@ export function extractJson(text: string): unknown {
   }
 }
 
+/** What kind of failure it was: a run that hits one of the first three should stop, not keep sending requests. */
+export type ApiErrorKind = "rate_limit" | "key" | "credits" | "other";
+
+export function apiErrorKind(err: unknown): ApiErrorKind {
+  if (err instanceof Anthropic.RateLimitError) return "rate_limit";
+  if (err instanceof Anthropic.AuthenticationError) return "key";
+  if (err instanceof Anthropic.APIError && err.status === 402) return "credits";
+  return "other";
+}
+
 /** A short, merchant-readable reason for an API failure. */
 export function apiErrorNote(err: unknown, service: string, model: string): string {
   if (err instanceof Anthropic.AuthenticationError) return `${service} key was rejected. Check the key in .env.local.`;

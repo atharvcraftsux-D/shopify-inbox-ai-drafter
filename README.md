@@ -102,10 +102,13 @@ The judge uses its **own** OpenRouter key, so grading spend is tracked and cappe
 2. Paste it after `OPENROUTER_JUDGE_API_KEY=` in `.env.local`. Optional: `OPENROUTER_JUDGE_MODEL` (default `nvidia/nemotron-3.5-super-vl:free`, a free model: grading costs nothing, and if the free model is unavailable or rate-limited the judge stops with a clear note instead of switching to a paid model).
 
 ```bash
-npm run judge                  # 8 representative questions (paid requests)
+npm run judge                  # 8 representative questions
 npm run judge -- Q-024 Q-118   # specific questions
 npm run judge -- --all         # all 120
+npm run judge -- --all --fresh # grade all 120 again, ignoring saved grades
 ```
+
+The free model allows only a limited number of requests a day (OpenRouter sets the limit), so all 120 can take more than one day. Each grade is saved to `JUDGE.json` as soon as it arrives. On a rate limit the judge waits a minute and tries once more; if it's still limited it stops, and running the same command again later carries on from that question. A saved grade is reused only while the draft and judge model are unchanged, so fixing a draft gets it graded again. Notes below the marker line at the end of `JUDGE.md` are kept when the report is rewritten.
 
 The judge never sees the CSV answer key, because 70 of its 120 notes contradict the product pages. The judge prompt and the reason for each criterion are in [PROMPTS.md](PROMPTS.md).
 
@@ -134,13 +137,14 @@ npm run drafts       # prints every draft (add IDs to filter: npm run drafts Q-0
 | `src/lib/drafter/ingredients.ts` | Shopper word → label name dictionary |
 | `src/lib/eval.ts` | Scoring and answer-key checks |
 | `src/lib/judge.ts` | AI judge: its key, prompt, criteria and output checks |
-| `scripts/judge.ts` | `npm run judge`: grades drafts and writes JUDGE.md |
+| `src/lib/judge-store.ts` | Saved judge grades (JUDGE.json), so a stopped run can carry on |
+| `scripts/judge.ts` | `npm run judge`: grades drafts, saves grades to JUDGE.json and writes JUDGE.md |
 | `src/app/inbox.tsx` | Merchant inbox UI |
 | `src/app/api/draft/route.ts` | `POST /api/draft` returns a draft; never sends anything |
 
 ## Limits and next steps
 
-- **Live testing so far (21 Dec 2026):** one AI draft through OpenRouter (Q-119) passed every page check. The AI judge runs on the free model `nvidia/nemotron-3.5-super-vl:free`. Its first run passed 6 of 8 sample rule-based drafts and caught two real problems. **Q-024** told a shopper with a tree-nut allergy there were "no nut oils" while the balm contains coconut oil. **Q-119** didn't say the page doesn't name the preservatives. Both are fixed, and the re-run passed all 13 drafts it graded (see [JUDGE.md](JUDGE.md)). AI drafts need OpenRouter credit (the account had none). Drafter requests are capped at 1,500 tokens to fit a small balance; any failure, including no credit, falls back to the rule-based draft with a note saying why.
+- **Live testing so far (21 Dec 2026):** one AI draft through OpenRouter (Q-119) passed every page check. The AI judge runs on the free model `nvidia/nemotron-3.5-super-vl:free`. Its first run passed 6 of 8 sample rule-based drafts and caught two real problems. **Q-024** told a shopper with a tree-nut allergy there were "no nut oils" while the balm contains coconut oil. **Q-119** didn't say the page doesn't name the preservatives. Both are fixed, and the re-run passed all 13 drafts it graded. On 22 Dec the judge started on all 120: it graded 54 (Q-001 to Q-054) before the free model's daily limit stopped it, and 51 passed. It flagged Q-022 (a gap not named), Q-029 (the page's "lanolin comes from sheep's wool" line left out) and Q-051 ("can be made from coconut" isn't on the page). The other 66 are graded on the next run (see [JUDGE.md](JUDGE.md)). AI drafts need OpenRouter credit (the account had none). Drafter requests are capped at 1,500 tokens to fit a small balance; any failure, including no credit, falls back to the rule-based draft with a note saying why.
 - The offline drafter matches English phrasing with rules. Unusual wording can lead to a holding line instead of an answer. That's the safe failure mode, but it costs the merchant time.
 - **The biggest lever is a second approved source.** 70 of 120 drafts need merchant input, mostly for shipping, stock, returns and certifications. Letting merchants write store-wide answers once (shipping, returns, cruelty-free status) and adding them as an approved source would turn many holding lines into full answers without loosening the rule.
 - To pilot with merchants, measure: approve rate without edits, edit size, time from chat to reply, and any reply a merchant had to correct after sending.

@@ -6,7 +6,10 @@ import { SYSTEM_PROMPT, extractJson } from "../src/lib/drafter/claude";
 import { aiProvider } from "../src/lib/drafter/provider";
 import { draftWithRules } from "../src/lib/drafter/rules";
 import { checkAssurances, checkEvidence, checkNumbers } from "../src/lib/drafter/verify";
-import { CRITERIA, JUDGE_PROMPT, judgeConfig, parseJudgeOutput } from "../src/lib/judge";
+import { CRITERIA, JUDGE_PROMPT, judgeConfig, parseJudgeOutput, type JudgeResult } from "../src/lib/judge";
+import { draftHash, reusableGrade, type JudgeStore } from "../src/lib/judge-store";
+import { apiErrorKind } from "../src/lib/openrouter";
+import Anthropic from "@anthropic-ai/sdk";
 
 let passed = 0;
 function test(name: string, fn: () => void) {
@@ -187,5 +190,33 @@ test("judge output missing a criterion is rejected", () => {
 test("PROMPTS.md shows the judge prompt exactly as the code sends it", () => {
   const doc = readFileSync("PROMPTS.md", "utf8").replace(/\r\n/g, "\n");
   assert.ok(doc.includes(JUDGE_PROMPT));
+});
+
+// --- Judge resume: saved grades and stopping on limits ---
+const savedGrade = (reply: string, model: string): JudgeStore => ({
+  "Q-001": {
+    product: "p",
+    engine: "rules",
+    model,
+    draftHash: draftHash(reply),
+    gradedAt: "2026-12-22T00:00:00Z",
+    result: { criteria: grades() as JudgeResult["criteria"], verdict: "pass", summary: "Ready to send." },
+  },
+});
+test("a saved grade is reused for the same draft and judge model", () =>
+  assert.ok(reusableGrade(savedGrade("Hi there", "m"), "Q-001", "Hi there", "m")));
+test("a changed draft is graded again", () =>
+  assert.equal(reusableGrade(savedGrade("Hi there", "m"), "Q-001", "Hi there!", "m"), undefined));
+test("a different judge model grades again", () =>
+  assert.equal(reusableGrade(savedGrade("Hi there", "m"), "Q-001", "Hi there", "other"), undefined));
+test("a question with no saved grade is graded", () =>
+  assert.equal(reusableGrade(savedGrade("Hi there", "m"), "Q-002", "Hi there", "m"), undefined));
+test("API errors are sorted into stop-the-run kinds", () => {
+  const err = (status: number) => Anthropic.APIError.generate(status, undefined, "x", new Headers());
+  assert.equal(apiErrorKind(err(429)), "rate_limit");
+  assert.equal(apiErrorKind(err(401)), "key");
+  assert.equal(apiErrorKind(err(402)), "credits");
+  assert.equal(apiErrorKind(err(500)), "other");
+  assert.equal(apiErrorKind(new Error("boom")), "other");
 });
 console.log(`\n${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
